@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Интернет в марках</title>
+<meta name="description" content="Альбом сетевых протоколов: 39 марок, у каждой своя заметка.">
+<meta name="theme-color" content="#123f3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23123f3a'/%3E%3Cpath d='M6 9h20v14H6zM6 9l10 8 10-8' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=PT+Sans+Narrow:wght@700&family=PT+Sans:wght@400;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --album: #123f3a; --leaf: #1b524b; --rule: #3b736b; --on: #f2f8f6; --on-soft: #b9d3cd;
+  --paper: #ffffff; --ink: #1d2726; --soft: #55625f; --hair: #d3dcda; --link: #0b5f55; --yellow: #ffd95a;
+  --title: Oranienbaum, "Times New Roman", serif;
+  --text: "PT Sans", "Segoe UI", sans-serif;
+  --narrow: "PT Sans Narrow", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 24px; }
+body { margin: 0; background: var(--album); color: var(--on); font: 400 1.0625rem/1.6 var(--text); }
+h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+main:focus { outline: none; }
+.w { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; padding-top: 18px; padding-bottom: 18px; }
+.head a { text-decoration: none; padding: 8px 0; }
+.head a:hover { text-decoration: underline; }
+.head .logo { font: 400 1.5rem/1 var(--title); margin-right: auto; }
+.find { border: 1px solid var(--on-soft); background: none; padding: 8px 18px; cursor: pointer; min-height: 44px; }
+.find:hover { background: var(--leaf); }
+
+/* Марка: зубцы вырезаны маской, размеры кратны 12px */
+.st { display: inline-block; text-decoration: none; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .32)); transition: transform .18s; }
+a.st:hover { transform: translateY(-5px) rotate(-1.5deg); }
+.st > span { display: flex; flex-direction: column; width: 132px; height: 168px; padding: 11px; background: #fff; color: var(--c);
+  --m: linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat, radial-gradient(circle, transparent 3.2px, #000 3.7px) -6px -6px / 12px 12px;
+  -webkit-mask: var(--m); mask: var(--m); }
+.st svg { display: block; width: 110px; height: 94px; background: var(--c); flex: none; }
+.st svg * { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.st svg .sun { fill: #fff; fill-opacity: .16; stroke: none; }
+.st svg .f { fill: #fff; stroke: none; }
+.st b { font: 700 .9375rem/1.05 var(--narrow); margin-top: 6px; color: var(--ink); }
+.st i { font: 400 1.5rem/1 var(--title); margin-top: auto; text-align: right; }
+
+/* Первый экран */
+.hero { padding-top: 34px; padding-bottom: 64px; display: grid; grid-template-columns: minmax(0, 1fr) 660px; gap: 48px; align-items: start; }
+.hero h1 { font-size: clamp(3rem, 6.4vw, 5rem); }
+.hero p { margin: 20px 0 0; color: var(--on-soft); font-size: 1.125rem; max-width: 42ch; }
+.ask { font: 400 1.5rem/1.2 var(--title); margin-bottom: 14px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.picks button { border: 1px solid var(--rule); background: var(--leaf); padding: 8px 14px; cursor: pointer; min-height: 44px; }
+.picks button:hover { border-color: var(--on-soft); }
+.picks [aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: #1d2726; }
+.env { color: var(--ink); padding: 10px; background: repeating-linear-gradient(-45deg, #c8323c 0 14px, #fff 14px 28px, #2a5ca8 28px 42px, #fff 42px 56px); }
+.env > div { background: #f4f7f9; padding: 22px; min-height: 430px; }
+.env ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.env li { animation: stick .3s backwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes stick { from { opacity: 0; transform: translateY(-14px) rotate(5deg); } }
+.env p { color: var(--ink); margin: 20px 0 0; font-size: 1.0625rem; max-width: 60ch; }
+.env p strong { font: 400 1.375rem/1.2 var(--title); display: block; margin-bottom: 4px; }
+
+/* Альбом */
+.ser { border-top: 1px solid var(--rule); padding: 36px 0 44px; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px 48px; }
+.ser h2 { font-size: 2rem; }
+.ser p { margin: 10px 0 0; color: var(--on-soft); }
+.row { display: flex; flex-wrap: wrap; gap: 18px; }
+.topics { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 36px; }
+.topics a { display: block; padding: 9px 0; break-inside: avoid; }
+
+/* Заметка */
+.sheet { background: var(--paper); color: var(--ink); padding: 44px 52px 52px; margin-bottom: 56px; }
+.sheet a:not(.st) { color: var(--link); }
+.back { margin: 0 0 22px; color: var(--soft); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 56px; align-items: start; }
+.sheet h1 { font-size: clamp(2.5rem, 5.5vw, 4rem); overflow-wrap: break-word; }
+.full { color: var(--soft); font-size: 1.1875rem; margin: 8px 0 0; }
+.txt { min-width: 0; max-width: 720px; overflow-wrap: break-word; }
+.txt.wide { max-width: 860px; }
+.txt h2, .facts h2, .rel h2 { font-size: 1.75rem; margin: 34px 0 10px; }
+.txt p { margin: 0 0 14px; }
+.txt .full { margin: 8px 0 0; }
+.txt h1 + p:not(.full) { margin-top: 20px; }
+.txt ul, .txt ol { margin: 0 0 14px; padding-left: 24px; }
+.txt li { margin: 7px 0; }
+.txt code { font: .9em Consolas, ui-monospace, monospace; background: #edf2f1; padding: 1px 5px; }
+.seal { position: relative; width: 290px; height: 225px; }
+.seal .st { position: absolute; right: 0; top: 0; transform: scale(1.3); transform-origin: top right; }
+.mark { position: absolute; left: 0; top: 62px; width: 185px; mix-blend-mode: multiply; opacity: .75; transform: rotate(-12deg); }
+.mark * { fill: none; stroke: #26312f; stroke-width: 1.6; }
+.mark text { fill: #26312f; stroke: none; font: 700 11px var(--narrow); letter-spacing: 1px; }
+.mark .d { font: 400 22px var(--title); letter-spacing: 0; }
+.facts dl { margin: 0; }
+.facts div { border-top: 1px solid var(--hair); padding: 8px 0; }
+.facts dt { color: var(--soft); font-size: .9375rem; line-height: 1.3; }
+.facts dd { margin: 0; font-weight: 700; line-height: 1.4; }
+.rel { margin-top: 12px; }
+.tbl { overflow-x: auto; margin: 0 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--hair); overflow-wrap: normal; }
+th { color: var(--soft); border-bottom-color: var(--ink); }
+.turn { display: flex; justify-content: space-between; gap: 24px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.turn a:last-child { text-align: right; margin-left: auto; }
+footer { border-top: 1px solid var(--rule); padding: 22px 0 34px; color: var(--on-soft); }
+
+/* Поиск */
+dialog { border: 0; padding: 26px; width: min(640px, calc(100vw - 32px)); max-height: 80vh; margin-top: 9vh; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgb(6 26 23 / .72); }
+dialog form { display: flex; gap: 10px; }
+dialog input { flex: 1; min-width: 0; height: 48px; border: 0; border-bottom: 2px solid var(--ink); background: none; font-size: 1.25rem; border-radius: 0; }
+dialog input::placeholder { color: var(--soft); opacity: 1; }
+dialog button { border: 0; background: none; cursor: pointer; padding: 0 8px; text-decoration: underline; text-underline-offset: .2em; }
+dialog :focus-visible { outline-color: var(--link); }
+#hits a { display: block; padding: 10px 0; border-bottom: 1px solid var(--hair); text-decoration: none; line-height: 1.35; }
+#hits a:hover strong { text-decoration: underline; }
+#hits span { display: block; color: var(--soft); }
+
+@media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+@media (max-width: 900px) {
+  .w { padding: 0 16px; }
+  .head { gap: 2px 18px; }
+  .head .logo { flex-basis: 100%; }
+  .find { margin-left: auto; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 14px; padding-bottom: 44px; }
+  .env > div { padding: 16px; min-height: 0; }
+  .ser { grid-template-columns: minmax(0, 1fr); }
+  .topics { columns: 1; }
+  .sheet { margin: 0 -16px 32px; padding: 24px 16px 36px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .seal { margin: 0 auto; }
+  .row, .env ol { gap: 12px; }
+}
+@media (max-width: 480px) { .ser .row, .env ol { display: grid; grid-template-columns: repeat(2, 132px); justify-content: space-evenly; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="w head">
+  <a class="logo" href="#/">Интернет в марках</a>
+  <a href="#/00">Основы</a>
+  <a href="#/%D0%93%D0%BB%D0%BE%D1%81%D1%81%D0%B0%D1%80%D0%B8%D0%B9">Глоссарий</a>
+  <a href="#/%D0%9A%D0%B0%D1%80%D1%82%D0%B0_%D1%81%D0%B2%D1%8F%D0%B7%D0%B5%D0%B9">Связи</a>
+  <button class="find" id="find" type="button">Поиск</button>
+</header>
+<main id="main" class="w" tabindex="-1">
+  <div id="album">
+    <section class="hero" style="padding-left:0;padding-right:0">
+      <div>
+        <h1>Интернет в марках</h1>
+        <p>Письму нужна марка, а данным в сети нужен протокол. В альбоме 39 протоколов, и за каждой маркой есть заметка.</p>
+        <p>Номинал марки — это номер порта. Если своего порта у протокола нет, указан уровень модели OSI, например L3.</p>
+      </div>
+      <div>
+        <h2 class="ask">Какие марки нужны, чтобы…</h2>
+        <div class="picks" id="picks"></div>
+        <div class="env"><div id="env" aria-live="polite"></div></div>
+      </div>
+    </section>
+    <div id="series"></div>
+  </div>
+  <article class="sheet" id="sheet" hidden></article>
+</main>
+<footer><div class="w">Конспект по материалам сайта <a href="https://protocol-explorer-alpha.vercel.app/">Protocol Explorer</a></div></footer>
+<dialog id="dlg" aria-label="Поиск">
+  <form id="form"><input id="q" type="search" placeholder="Протокол или термин" aria-label="Протокол или термин" autocomplete="off"><button type="button" id="close">Закрыть</button></form>
+  <div id="hits" aria-live="polite"></div>
+</dialog>
+
+<!-- Тексты заметок -->
+<template id="t-Модель_OSI">
+<h1>Модель OSI</h1>
+<p>Модель OSI делит работу сети на 7 уровней. Каждый уровень решает свою задачу и пользуется услугами уровня ниже. На сайте у каждого протокола указан его уровень.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">№</th><th scope="col">Уровень</th><th scope="col">Задача</th><th scope="col">Протоколы из базы</th></tr></thead><tbody><tr><td>7</td><td>Прикладной</td><td>Данные конкретного приложения</td><td>HTTP, DNS, SMTP, IMAP, POP3, FTP, SSH, SIP, RTSP, RTMP, NTP, DHCP, BGP, Modbus, SMB</td></tr><tr><td>6</td><td>Представления</td><td>Кодирование, шифрование</td><td>TLS (часто относят сюда)</td></tr><tr><td>5</td><td>Сеансовый</td><td>Управление сеансами</td><td>SOCKS5</td></tr><tr><td>4</td><td>Транспортный</td><td>Доставка между программами (порты)</td><td>TCP, UDP, QUIC</td></tr><tr><td>3</td><td>Сетевой</td><td>Адресация и маршрутизация между сетями</td><td>IP, IPv6, ICMP, IGMP, IPsec, WireGuard</td></tr><tr><td>2</td><td>Канальный</td><td>Передача кадров внутри одной сети (MAC)</td><td>Ethernet, Wi-Fi, WPA3, PPPoE, 802.1X</td></tr><tr><td>1</td><td>Физический</td><td>Сигналы: провод, радио, свет</td><td>—</td></tr></tbody></table></div>
+<p><strong>Инкапсуляция.</strong> При отправке каждый уровень добавляет к данным свой заголовок: HTTP-запрос → TCP-сегмент → IP-пакет → Ethernet-кадр. Получатель снимает заголовки в обратном порядке.</p>
+<h2>Основные термины</h2>
+<ul><li><strong>Уровень (layer)</strong> — часть сетевой работы со своей задачей и своими протоколами.</li><li><strong>Инкапсуляция</strong> — вложение данных верхнего уровня в «конверт» нижнего.</li><li><strong>Заголовок (header)</strong> — служебная информация, которую уровень добавляет к данным.</li><li><strong>Стек протоколов</strong> — набор протоколов разных уровней, работающих вместе.</li></ul>
+</template>
+<template id="t-Адреса_и_порты">
+<h1>Адреса и порты</h1>
+<p>Чтобы данные дошли, нужны три вида «адресов».</p>
+<ul><li><strong>MAC-адрес</strong> — 48-битный адрес сетевой карты. Работает только внутри одной локальной сети (уровень 2). См. <a href="#/Ethernet">Ethernet</a>.</li><li><strong>IP-адрес</strong> — адрес устройства в интернете: 32 бита в IPv4 (например, 192.168.1.10), 128 бит в IPv6. См. <a href="#/IP">IP</a>, <a href="#/IPv6">IPv6</a>.</li><li><strong>Порт</strong> — номер программы на устройстве (0–65535). Сервер слушает известный порт: 80 — HTTP, 443 — HTTPS, 53 — DNS, 22 — SSH.</li><li><strong>Доменное имя</strong> — понятное человеку имя (www.example.com), которое <a href="#/DNS">DNS</a> превращает в IP-адрес.</li></ul>
+<h2>Частные и публичные адреса</h2>
+<p>Адреса вида 192.168.x.x, 10.x.x.x используются внутри домашних и офисных сетей. В интернет они выходят через <strong>NAT</strong>: маршрутизатор подменяет частный адрес своим публичным.</p>
+<h2>Частые порты из базы</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">Порт</th><th scope="col">Протокол</th></tr></thead><tbody><tr><td>20/21</td><td>FTP</td></tr><tr><td>22</td><td>SSH</td></tr><tr><td>25, 465, 587</td><td>SMTP</td></tr><tr><td>53</td><td>DNS</td></tr><tr><td>67/68</td><td>DHCP</td></tr><tr><td>80 / 443</td><td>HTTP / HTTPS, QUIC</td></tr><tr><td>110 / 995</td><td>POP3</td></tr><tr><td>123</td><td>NTP</td></tr><tr><td>143 / 993</td><td>IMAP</td></tr><tr><td>179</td><td>BGP</td></tr><tr><td>445</td><td>SMB</td></tr><tr><td>500 / 4500</td><td>IPsec (IKE)</td></tr><tr><td>502</td><td>Modbus/TCP</td></tr><tr><td>554</td><td>RTSP</td></tr><tr><td>1080</td><td>SOCKS5</td></tr><tr><td>1812</td><td>RADIUS</td></tr><tr><td>1935</td><td>RTMP</td></tr><tr><td>5060</td><td>SIP</td></tr><tr><td>51820</td><td>WireGuard</td></tr></tbody></table></div>
+<h2>Основные термины</h2>
+<ul><li><strong>MAC-адрес</strong>, <strong>IP-адрес</strong>, <strong>порт</strong>, <strong>доменное имя</strong> — см. выше.</li><li><strong>NAT</strong> — замена частных адресов на публичный адрес маршрутизатора.</li><li><strong>Шлюз (gateway)</strong> — маршрутизатор, через который устройство выходит за пределы своей сети.</li><li><strong>Маска подсети</strong> — показывает, какие адреса находятся в той же локальной сети.</li></ul>
+</template>
+<template id="t-Пакеты_и_обмен_данными">
+<h1>Пакеты и обмен данными</h1>
+<p>Данные в сети передаются не сплошным потоком, а порциями. На сайте в нижней панели «Поток пакетов» видно каждую порцию: время, источник, назначение, протокол и размер — как в анализаторе трафика Wireshark.</p>
+<h2>Как называются порции на разных уровнях</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">Уровень</th><th scope="col">Название</th></tr></thead><tbody><tr><td>Канальный</td><td>Кадр (frame)</td></tr><tr><td>Сетевой</td><td>Пакет (packet)</td></tr><tr><td>Транспортный</td><td>Сегмент (TCP) / датаграмма (UDP)</td></tr><tr><td>Прикладной</td><td>Сообщение (message)</td></tr></tbody></table></div>
+<h2>Модели обмена</h2>
+<ul><li><strong>Клиент — сервер</strong>: клиент спрашивает, сервер отвечает (HTTP, DNS, SMTP).</li><li><strong>Точка — точка (peer-to-peer)</strong>: устройства обмениваются напрямую (<a href="#/WebRTC">WebRTC</a>).</li><li><strong>Публикация / подписка, групповая рассылка</strong>: один поток многим получателям (<a href="#/IGMP">IGMP</a>).</li></ul>
+<h2>Основные термины</h2>
+<ul><li><strong>Пакет</strong> — единица данных сетевого уровня с адресами отправителя и получателя.</li><li><strong>Рукопожатие (handshake)</strong> — обмен служебными сообщениями перед передачей данных (TCP, TLS, Wi-Fi).</li><li><strong>RTT (время кругового пути)</strong> — время, за которое запрос доходит и возвращается ответ.</li><li><strong>Широковещание (broadcast)</strong> — сообщение всем устройствам локальной сети.</li><li><strong>Групповая рассылка (multicast)</strong> — сообщение группе подписанных устройств.</li><li><strong>RFC</strong> — открытый документ-стандарт интернета; в каждой заметке указан RFC протокола.</li></ul>
+</template>
+<template id="t-Открытие_сайта_по_шагам">
+<h1>Что происходит, когда открываешь сайт</h1>
+<p>Главный сценарий сайта Protocol Explorer — путь запроса от браузера до страницы. Он связывает сразу несколько разделов базы.</p>
+<ol><li><strong>Запрос клиента</strong> — браузер разбирает адрес и готовит запрос.</li><li><strong>Разрешение DNS</strong> — по имени www.example.com находится IP-адрес сервера. → <a href="#/DNS">DNS</a></li><li><strong>TCP-соединение</strong> — тройное рукопожатие SYN → SYN-ACK → ACK. → <a href="#/TCP">TCP</a></li><li><strong>(Для HTTPS) TLS-рукопожатие</strong> — проверка сертификата и согласование ключей. → <a href="#/TLS">TLS</a></li><li><strong>Обмен HTTP</strong> — запрос <code>GET / HTTP/1.1</code>, ответ <code>200 OK</code> с HTML. → <a href="#/HTTP">HTTP</a></li><li><strong>Отрисовка страницы</strong> — браузер показывает содержимое.</li></ol>
+<h2>Пример из «Потока пакетов» на сайте</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">№</th><th scope="col">Время</th><th scope="col">Источник</th><th scope="col">Назначение</th><th scope="col">Протокол</th><th scope="col">Инфо</th></tr></thead><tbody><tr><td>1</td><td>0.000</td><td>192.168.1.10</td><td>8.8.8.8</td><td>DNS</td><td>Standard query A www.example.com</td></tr><tr><td>2</td><td>0.012</td><td>8.8.8.8</td><td>192.168.1.10</td><td>DNS</td><td>response A 203.0.113.10</td></tr><tr><td>3</td><td>0.024</td><td>192.168.1.10</td><td>203.0.113.10</td><td>TCP</td><td>[SYN]</td></tr><tr><td>4</td><td>0.041</td><td>203.0.113.10</td><td>192.168.1.10</td><td>TCP</td><td>[SYN, ACK]</td></tr><tr><td>5</td><td>0.058</td><td>192.168.1.10</td><td>203.0.113.10</td><td>TCP</td><td>[ACK]</td></tr><tr><td>6</td><td>0.058</td><td>192.168.1.10</td><td>203.0.113.10</td><td>HTTP</td><td>GET / HTTP/1.1</td></tr><tr><td>7</td><td>0.076</td><td>203.0.113.10</td><td>192.168.1.10</td><td>HTTP</td><td>HTTP/1.1 200 OK (text/html)</td></tr></tbody></table></div>
+<p>Под капотом также работают <a href="#/IP">IP</a> (доставка пакетов), <a href="#/Ethernet">Ethernet</a> или <a href="#/Wi-Fi_WPA2">Wi-Fi</a> (передача в локальной сети) и, возможно, <a href="#/DHCP">DHCP</a> (адрес ноутбуку выдали заранее).</p>
+</template>
+<template id="t-Устройства_сети">
+<h1>Устройства сети</h1>
+<p>На схеме сайта (вкладка «Сеть») показаны типичные участники сети. Это помогает понять, «кто с кем» общается в каждом протоколе.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">Устройство</th><th scope="col">Роль</th></tr></thead><tbody><tr><td>Клиент (ноутбук)</td><td>Отправляет запросы</td></tr><tr><td>Маршрутизатор (роутер)</td><td>Соединяет домашнюю сеть с интернетом, делает NAT, раздаёт адреса по DHCP</td></tr><tr><td>Коммутатор (switch)</td><td>Передаёт кадры внутри локальной сети по MAC-адресам</td></tr><tr><td>DNS-резолвер (8.8.8.8)</td><td>Ищет IP-адреса по именам</td></tr><tr><td>Корневой, TLD и авторитетный DNS-серверы</td><td>Уровни иерархии DNS</td></tr><tr><td>Веб-сервер</td><td>Отдаёт страницы сайтов</td></tr><tr><td>Сервер приложения</td><td>Работает за обратным прокси</td></tr><tr><td>Почтовый сервер</td><td>Принимает и хранит почту</td></tr><tr><td>Файловый сервер / NAS</td><td>Хранит общие файлы (SMB, FTP)</td></tr><tr><td>Прокси</td><td>Посредник между клиентом и интернетом</td></tr><tr><td>Сервер доступа провайдера</td><td>Принимает вход по PPPoE</td></tr><tr><td>Маршрутизаторы провайдера, транзитные, хостинга (AS)</td><td>Обмениваются маршрутами по BGP</td></tr><tr><td>IP-камера</td><td>Отдаёт видео по RTSP</td></tr><tr><td>ТВ-приставка</td><td>Принимает IPTV через IGMP</td></tr></tbody></table></div>
+<h2>Основные термины</h2>
+<ul><li><strong>Маршрутизатор</strong> — устройство, пересылающее пакеты между сетями (уровень 3).</li><li><strong>Коммутатор</strong> — устройство, пересылающее кадры внутри сети (уровень 2).</li><li><strong>Резолвер</strong> — сервер, выполняющий DNS-поиск по просьбе клиента.</li><li><strong>AS (автономная система)</strong> — сеть одной организации со своим номером.</li></ul>
+</template>
+<template id="t-Глоссарий">
+<h1>Глоссарий</h1>
+<p>Все основные термины базы знаний в алфавитном порядке. В скобках — заметка, где термин раскрыт подробнее.</p>
+<h2>+</h2>
+<ul><li><strong>+OK / -ERR</strong> — Успешный и ошибочный ответ. (<a href="#/POP3">POP3</a>)</li></ul>
+<h2>0</h2>
+<ul><li><strong>0-RTT</strong> — Отправка данных сразу при повторном подключении. (<a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>)</li></ul>
+<h2>1</h2>
+<ul><li><strong>101 Switching Protocols</strong> — Ответ сервера о переходе на WebSocket. (<a href="#/WebSocket">WebSocket</a>)</li><li><strong>180 Ringing / 200 OK</strong> — Ответы «звонит» и «ответили». (<a href="#/SIP">SIP</a>)</li></ul>
+<h2>4</h2>
+<ul><li><strong>4-стороннее рукопожатие</strong> — Обмен 4 сообщениями для получения ключей из пароля. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li></ul>
+<h2>8</h2>
+<ul><li><strong>802.1X</strong> — Стандарт контроля доступа к сети по портам. (<a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>)</li></ul>
+<h2>А</h2>
+<ul><li><strong>Авторитетный сервер</strong> — Сервер, хранящий записи конкретного домена. (<a href="#/DNS">DNS</a>)</li><li><strong>Аренда (lease)</strong> — Срок, на который выдан адрес. (<a href="#/DHCP">DHCP</a>)</li><li><strong>Ассоциация</strong> — Регистрация устройства на точке доступа. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li><li><strong>Атака деаутентификации</strong> — Поддельное отключение клиента; PMF её блокирует. (<a href="#/WPA3">WPA3</a>)</li><li><strong>Атака перебором офлайн</strong> — Подбор пароля по записанному рукопожатию; WPA3 её исключает. (<a href="#/WPA3">WPA3</a>)</li></ul>
+<h2>Б</h2>
+<ul><li><strong>Балансировка нагрузки</strong> — Распределение запросов между серверами. (<a href="#/Reverse_Proxy">Обратный прокси</a>)</li><li><strong>Без соединения</strong> — Данные отправляются без предварительной установки связи. (<a href="#/UDP">UDP</a>)</li><li><strong>Блокировка начала очереди</strong> — Проблема TCP, когда одна потеря задерживает всё; QUIC её устраняет. (<a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>)</li></ul>
+<h2>Г</h2>
+<ul><li><strong>Групповой адрес</strong> — IP-адрес из диапазона 224.0.0.0/4. (<a href="#/IGMP">IGMP</a>)</li></ul>
+<h2>Д</h2>
+<ul><li><strong>Датаграмма</strong> — Самостоятельный пакет UDP. (<a href="#/UDP">UDP</a>)</li><li><strong>Джиттер</strong> — Неравномерность задержки пакетов. (<a href="#/UDP">UDP</a>)</li><li><strong>Доменное имя</strong> — Человекочитаемое имя узла. (<a href="#/DNS">DNS</a>)</li></ul>
+<h2>З</h2>
+<ul><li><strong>Заголовки</strong> — Служебные поля: Host, Content-Type и др. (<a href="#/HTTP">HTTP</a>)</li><li><strong>Задержка (delay)</strong> — Время прохождения запроса по сети. (<a href="#/NTP">NTP</a>)</li><li><strong>Замок в браузере</strong> — Признак защищённого соединения. (<a href="#/HTTPS">HTTPS</a>)</li><li><strong>Запись A / AAAA</strong> — Сопоставление имени с IPv4 / IPv6 адресом. (<a href="#/DNS">DNS</a>)</li><li><strong>Запись MX</strong> — Почтовый сервер домена. (<a href="#/DNS">DNS</a>)</li><li><strong>Запрос / ответ</strong> — Основная единица обмена HTTP. (<a href="#/HTTP">HTTP</a>)</li></ul>
+<h2>К</h2>
+<ul><li><strong>Кадр (frame)</strong> — Единица данных канального уровня. (<a href="#/Ethernet">Ethernet</a>)</li><li><strong>Кадр (frame)</strong> — Единица сообщения WebSocket. (<a href="#/WebSocket">WebSocket</a>)</li><li><strong>Канал (channel)</strong> — Логический поток внутри SSH-соединения. (<a href="#/SSH">SSH</a>)</li><li><strong>Катушка (coil)</strong> — Однобитный выход «вкл/выкл». (<a href="#/Modbus">Modbus</a>)</li><li><strong>Ключ трансляции (stream key)</strong> — Секрет, определяющий, чей это эфир. (<a href="#/RTMP">RTMP</a>)</li><li><strong>Ключ хоста</strong> — Ключ, которым сервер подтверждает подлинность. (<a href="#/SSH">SSH</a>)</li><li><strong>Ключевой кадр (I-frame)</strong> — Полный кадр, от которого строятся следующие. (<a href="#/RTSP">RTSP</a>)</li><li><strong>Код ответа</strong> — Трёхзначное число: 250 — успех. (<a href="#/SMTP">SMTP</a>)</li><li><strong>Код состояния</strong> — 200 OK, 301 перенаправление, 404 не найдено, 500 ошибка сервера. (<a href="#/HTTP">HTTP</a>)</li><li><strong>Код функции</strong> — Номер операции: 3 — чтение, 6 — запись регистра, 5 — запись катушки. (<a href="#/Modbus">Modbus</a>)</li><li><strong>Кодек</strong> — Способ сжатия звука/видео (G.711, H.264). (<a href="#/SIP">SIP</a>)</li><li><strong>Коммутатор (switch)</strong> — Устройство, которое учится, за каким портом какой MAC, и пересылает кадры адресно. (<a href="#/Ethernet">Ethernet</a>)</li><li><strong>Конверт (envelope)</strong> — Адреса отправителя и получателя (MAIL FROM, RCPT TO). (<a href="#/SMTP">SMTP</a>)</li><li><strong>Корневой сервер</strong> — Вершина иерархии DNS. (<a href="#/DNS">DNS</a>)</li><li><strong>Кэширование</strong> — Хранение копий страниц. (<a href="#/HTTP_Proxy">HTTP-прокси</a>)</li></ul>
+<h2>М</h2>
+<ul><li><strong>Маршрутизация</strong> — Выбор следующего перехода по адресу назначения. (<a href="#/IP">IP</a>)</li><li><strong>Маяк (beacon)</strong> — Кадр, которым точка доступа объявляет о своей сети. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li><li><strong>Метод</strong> — Действие: GET — получить, POST — отправить, PUT — заменить, DELETE — удалить. (<a href="#/HTTP">HTTP</a>)</li><li><strong>Модель «скачать и удалить»</strong> — Письма хранятся на устройстве, а не на сервере. (<a href="#/POP3">POP3</a>)</li></ul>
+<h2>О</h2>
+<ul><li><strong>Обмен ключами (ECDHE)</strong> — Получение общего секрета без его передачи. (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>Обратный (reverse) прокси</strong> — Посредник на стороне сервера. (<a href="#/Reverse_Proxy">Обратный прокси</a>)</li><li><strong>Общая папка (share)</strong> — Папка, доступная по сети. (<a href="#/SMB">SMB</a>)</li></ul>
+<h2>П</h2>
+<ul><li><strong>Пара ключей</strong> — Закрытый (у пользователя) и открытый (на сервере) ключ. (<a href="#/SSH">SSH</a>)</li><li><strong>Пассивный режим (PASV)</strong> — Сервер открывает порт, клиент подключается. (<a href="#/FTP">FTP</a>)</li><li><strong>Перенаправление (302)</strong> — HTTP-ответ, отправляющий на другой адрес. (<a href="#/Captive_Portal">Captive Portal</a>)</li><li><strong>Пир (peer)</strong> — Участник WireGuard-соединения. (<a href="#/WireGuard">WireGuard</a>)</li><li><strong>Пиринг</strong> — Сеанс BGP между двумя сетями. (<a href="#/BGP">BGP</a>)</li><li><strong>ПЛК (PLC)</strong> — Программируемый логический контроллер. (<a href="#/Modbus">Modbus</a>)</li><li><strong>Повторная передача</strong> — Отправка потерянных данных заново. (<a href="#/TCP">TCP</a>)</li><li><strong>Подмена DNS</strong> — Ложный ответ с чужим адресом. (<a href="#/DNS_over_HTTPS">DNS over HTTPS</a>)</li><li><strong>Подпись SMB</strong> — Защита сообщений от подмены. (<a href="#/SMB">SMB</a>)</li><li><strong>Подсеть / маска</strong> — Диапазон адресов одной локальной сети. (<a href="#/IP">IP</a>)</li><li><strong>Полнодуплексная связь</strong> — Обе стороны передают одновременно. (<a href="#/WebSocket">WebSocket</a>)</li><li><strong>Порядковый номер (Seq)</strong> — Номер первого байта сегмента. (<a href="#/TCP">TCP</a>)</li><li><strong>Потеря пакетов</strong> — Пакеты, не дошедшие до получателя; UDP их не повторяет. (<a href="#/UDP">UDP</a>)</li><li><strong>Поток (stream)</strong> — Независимый канал внутри одного соединения. (<a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>)</li><li><strong>Префикс</strong> — Первая часть адреса, общая для сети. (<a href="#/IPv6">IPv6</a>)</li><li><strong>Проброс портов</strong> — Передача других соединений через SSH (ssh -L, -D). (<a href="#/SSH">SSH</a>)</li><li><strong>Проверка подключения</strong> — Запрос ОС к известной тестовой странице. (<a href="#/Captive_Portal">Captive Portal</a>)</li><li><strong>Прямой (forward) прокси</strong> — Посредник на стороне клиента. (<a href="#/HTTP_Proxy">HTTP-прокси</a>)</li></ul>
+<h2>Р</h2>
+<ul><li><strong>Регистр</strong> — 16-битная ячейка данных устройства. (<a href="#/Modbus">Modbus</a>)</li><li><strong>Резолвер</strong> — Сервер, выполняющий поиск за клиента (например, 8.8.8.8). (<a href="#/DNS">DNS</a>)</li></ul>
+<h2>С</h2>
+<ul><li><strong>Сертификат</strong> — Документ, подтверждающий, что ключ принадлежит домену. (<a href="#/HTTPS">HTTPS</a>)</li><li><strong>Сертификат</strong> — Связывает открытый ключ с доменом; подписан CA. (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>Сессионный билет</strong> — Позволяет быстро возобновить соединение. (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>Сигнализация</strong> — Обмен описаниями через сервер перед звонком. (<a href="#/WebRTC">WebRTC</a>)</li><li><strong>Симметричное шифрование</strong> — Шифрование данных общим ключом (AES, ChaCha20). (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>Смещение (offset)</strong> — Насколько локальные часы отличаются от точного времени. (<a href="#/NTP">NTP</a>)</li><li><strong>Соединение данных</strong> — Отдельный канал для файла. (<a href="#/FTP">FTP</a>)</li></ul>
+<h2>Т</h2>
+<ul><li><strong>Тег команды</strong> — Метка, связывающая команду и ответ. (<a href="#/IMAP">IMAP</a>)</li><li><strong>Тело (body)</strong> — Содержимое: HTML, JSON, изображение. (<a href="#/HTTP">HTTP</a>)</li><li><strong>Тип и код</strong> — Поля, определяющие вид ICMP-сообщения. (<a href="#/ICMP">ICMP</a>)</li><li><strong>Точка доступа (AP)</strong> — Устройство, создающее Wi-Fi сеть. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li><li><strong>Тройное рукопожатие</strong> — SYN → SYN-ACK → ACK — установка соединения. (<a href="#/TCP">TCP</a>)</li><li><strong>Туннелирование</strong> — Вложение пакета внутрь другого пакета. (<a href="#/WireGuard">WireGuard</a>)</li><li><strong>Туннель</strong> — Канал, через который данные идут без изменения. (<a href="#/HTTP_Proxy">HTTP-прокси</a>)</li></ul>
+<h2>У</h2>
+<ul><li><strong>Угон маршрута (hijack)</strong> — Ложное объявление чужих адресов. (<a href="#/BGP">BGP</a>)</li><li><strong>Управление перегрузкой</strong> — Регулировка скорости отправки. (<a href="#/TCP">TCP</a>)</li><li><strong>Управляющее соединение</strong> — Канал для команд (порт 21). (<a href="#/FTP">FTP</a>)</li><li><strong>Уставка</strong> — Заданное значение параметра (например, температуры). (<a href="#/Modbus">Modbus</a>)</li><li><strong>Утечка DNS</strong> — Раскрытие посещаемых сайтов через открытые DNS-запросы. (<a href="#/DNS_over_HTTPS">DNS over HTTPS</a>)</li></ul>
+<h2>Ф</h2>
+<ul><li><strong>Фильтрация контента</strong> — Блокировка нежелательных сайтов. (<a href="#/HTTP_Proxy">HTTP-прокси</a>)</li><li><strong>Фильтрация по MAC</strong> — Пропуск устройств по их MAC-адресам. (<a href="#/Captive_Portal">Captive Portal</a>)</li><li><strong>Флаг AD</strong> — Отметка «ответ проверен». (<a href="#/DNSSEC">DNSSEC</a>)</li><li><strong>Флаги</strong> — Отметки письма: \Seen, \Flagged, \Deleted. (<a href="#/IMAP">IMAP</a>)</li></ul>
+<h2>Ц</h2>
+<ul><li><strong>Центр сертификации (CA)</strong> — Организация, подписывающая сертификаты. (<a href="#/HTTPS">HTTPS</a>)</li><li><strong>Цепочка доверия</strong> — Сертификат → промежуточный CA → корневой CA. (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>Цепочка доверия</strong> — Последовательность подписей от корня до домена. (<a href="#/DNSSEC">DNSSEC</a>)</li></ul>
+<h2>Ч</h2>
+<ul><li><strong>Чанк</strong> — Кусок сообщения RTMP. (<a href="#/RTMP">RTMP</a>)</li></ul>
+<h2>Ш</h2>
+<ul><li><strong>Широковещательная рассылка</strong> — Кадр на адрес FF:FF:FF:FF:FF:FF, получают все устройства сети. (<a href="#/Ethernet">Ethernet</a>)</li><li><strong>Шлюз</strong> — Точка, через которую приложения выходят в сеть. (<a href="#/SOCKS5">SOCKS5</a>)</li><li><strong>Шлюз по умолчанию</strong> — Маршрутизатор для выхода из сети. (<a href="#/DHCP">DHCP</a>)</li></ul>
+<h2>Я</h2>
+<ul><li><strong>Якорь доверия</strong> — Заранее известный ключ корневой зоны. (<a href="#/DNSSEC">DNSSEC</a>)</li></ul>
+<h2>A</h2>
+<ul><li><strong>Access-Accept / Access-Reject</strong> — Решение сервера: пустить или нет. (<a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>)</li><li><strong>ACK</strong> — Подтверждение полученных данных. (<a href="#/TCP">TCP</a>)</li><li><strong>AMF0</strong> — Формат кодирования команд. (<a href="#/RTMP">RTMP</a>)</li><li><strong>ARP</strong> — Протокол, находящий MAC-адрес по IP-адресу (IPv4). (<a href="#/Ethernet">Ethernet</a>)</li><li><strong>AS (автономная система)</strong> — Сеть одной организации с единой политикой маршрутизации. (<a href="#/BGP">BGP</a>)</li><li><strong>AS_PATH</strong> — Список сетей, через которые прошло объявление. (<a href="#/BGP">BGP</a>)</li><li><strong>ASN</strong> — Номер автономной системы. (<a href="#/BGP">BGP</a>)</li></ul>
+<h2>B</h2>
+<ul><li><strong>Best effort</strong> — Доставка без гарантий. (<a href="#/IP">IP</a>)</li></ul>
+<h2>C</h2>
+<ul><li><strong>Captive portal</strong> — Страница входа, перехватывающая доступ в сеть. (<a href="#/Captive_Portal">Captive Portal</a>)</li><li><strong>CCMP / AES</strong> — Алгоритм шифрования кадров в WPA2. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li><li><strong>ChaCha20-Poly1305</strong> — Алгоритм шифрования с проверкой целостности. (<a href="#/WireGuard">WireGuard</a>)</li><li><strong>CHAP</strong> — Вход по схеме «вызов — ответ» без передачи пароля. (<a href="#/PPPoE">PPPoE</a>)</li><li><strong>Client Hello / Server Hello</strong> — Первые сообщения рукопожатия. (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>CONNECT</strong> — HTTP-метод создания туннеля. (<a href="#/HTTP_Proxy">HTTP-прокси</a>)</li><li><strong>Connection ID</strong> — Идентификатор соединения, позволяющий сменить сеть без разрыва. (<a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>)</li><li><strong>Curve25519</strong> — Алгоритм обмена ключами. (<a href="#/WireGuard">WireGuard</a>)</li></ul>
+<h2>D</h2>
+<ul><li><strong>DATA</strong> — Команда передачи текста письма. (<a href="#/SMTP">SMTP</a>)</li><li><strong>DELE</strong> — Пометка письма на удаление. (<a href="#/POP3">POP3</a>)</li><li><strong>DESCRIBE</strong> — Запрос описания потока. (<a href="#/RTSP">RTSP</a>)</li><li><strong>Destination Unreachable</strong> — Сообщение «адресат недоступен». (<a href="#/ICMP">ICMP</a>)</li><li><strong>DHCP-сервер</strong> — Обычно встроен в домашний роутер. (<a href="#/DHCP">DHCP</a>)</li><li><strong>DNSKEY</strong> — Открытый ключ зоны. (<a href="#/DNSSEC">DNSSEC</a>)</li><li><strong>DoH</strong> — DNS поверх HTTPS. (<a href="#/DNS_over_HTTPS">DNS over HTTPS</a>)</li><li><strong>DORA</strong> — Discover, Offer, Request, Acknowledge — четыре шага получения адреса. (<a href="#/DHCP">DHCP</a>)</li><li><strong>DoT</strong> — DNS поверх TLS, порт 853. (<a href="#/DNS_over_HTTPS">DNS over HTTPS</a>)</li><li><strong>DS</strong> — Отпечаток ключа дочерней зоны у родителя. (<a href="#/DNSSEC">DNSSEC</a>)</li><li><strong>DTLS</strong> — TLS поверх UDP. (<a href="#/WebRTC">WebRTC</a>)</li></ul>
+<h2>E</h2>
+<ul><li><strong>EAP</strong> — Расширяемый протокол аутентификации. (<a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>)</li><li><strong>EAP-TLS</strong> — Вход по сертификатам. (<a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>)</li><li><strong>eduroam</strong> — Международная Wi-Fi сеть университетов. (<a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>)</li><li><strong>EHLO</strong> — Приветствие клиента. (<a href="#/SMTP">SMTP</a>)</li><li><strong>ESP</strong> — Протокол шифрования пакетов IPsec. (<a href="#/IPsec">IPsec</a>)</li></ul>
+<h2>F</h2>
+<ul><li><strong>FCS</strong> — Контрольная сумма в конце кадра для обнаружения ошибок. (<a href="#/Ethernet">Ethernet</a>)</li><li><strong>FETCH</strong> — Получение письма или его частей. (<a href="#/IMAP">IMAP</a>)</li><li><strong>FIN</strong> — Флаг завершения соединения. (<a href="#/TCP">TCP</a>)</li><li><strong>Forward secrecy</strong> — Старый трафик нельзя расшифровать, даже узнав пароль позже. (<a href="#/WPA3">WPA3</a>)</li><li><strong>FTPS</strong> — FTP, защищённый TLS. (<a href="#/FTP">FTP</a>)</li></ul>
+<h2>H</h2>
+<ul><li><strong>H.264</strong> — Распространённый видеокодек. (<a href="#/RTSP">RTSP</a>)</li><li><strong>HTTP/3</strong> — Версия HTTP, работающая поверх QUIC. (<a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>)</li></ul>
+<h2>I</h2>
+<ul><li><strong>ICE</strong> — Поиск рабочего пути между участниками. (<a href="#/WebRTC">WebRTC</a>)</li><li><strong>ICMPv6</strong> — Служебные сообщения для IPv6. (<a href="#/IPv6">IPv6</a>)</li><li><strong>IDLE</strong> — Режим ожидания с мгновенными уведомлениями. (<a href="#/IMAP">IMAP</a>)</li><li><strong>IGMP snooping</strong> — Подслушивание IGMP коммутатором для адресной рассылки. (<a href="#/IGMP">IGMP</a>)</li><li><strong>IKEv2</strong> — Протокол установки защищённого соединения и ключей. (<a href="#/IPsec">IPsec</a>)</li><li><strong>Ingest-сервер</strong> — Сервер платформы, принимающий трансляцию. (<a href="#/RTMP">RTMP</a>)</li><li><strong>INVITE</strong> — Приглашение к звонку. (<a href="#/SIP">SIP</a>)</li><li><strong>IP-адрес</strong> — Числовой адрес устройства в сети. (<a href="#/IP">IP</a>)</li><li><strong>IP-камера</strong> — Камера, передающая видео по сети. (<a href="#/RTSP">RTSP</a>)</li><li><strong>IPCP</strong> — Протокол выдачи IP-адреса в PPP. (<a href="#/PPPoE">PPPoE</a>)</li><li><strong>IPTV</strong> — Телевидение по IP-сети. (<a href="#/IGMP">IGMP</a>)</li></ul>
+<h2>K</h2>
+<ul><li><strong>Kerberos</strong> — Вход через билеты от доменного сервера. (<a href="#/SMB">SMB</a>)</li><li><strong>known_hosts</strong> — Файл с запомненными ключами серверов. (<a href="#/SSH">SSH</a>)</li></ul>
+<h2>L</h2>
+<ul><li><strong>LCP</strong> — Протокол настройки параметров канала PPP. (<a href="#/PPPoE">PPPoE</a>)</li><li><strong>Link-local адрес</strong> — Адрес fe80::…, работающий только в своей сети. (<a href="#/IPv6">IPv6</a>)</li></ul>
+<h2>M</h2>
+<ul><li><strong>MAC-адрес</strong> — Уникальный 48-битный адрес сетевой карты. (<a href="#/Ethernet">Ethernet</a>)</li><li><strong>Membership Report</strong> — Сообщение «хочу получать группу». (<a href="#/IGMP">IGMP</a>)</li><li><strong>MTU</strong> — Максимальный размер пакета; у PPPoE — 1492 байта. (<a href="#/PPPoE">PPPoE</a>)</li><li><strong>Multicast</strong> — Доставка одного потока группе получателей. (<a href="#/IGMP">IGMP</a>)</li><li><strong>MX-запись</strong> — DNS-запись почтового сервера домена. (<a href="#/SMTP">SMTP</a>)</li></ul>
+<h2>N</h2>
+<ul><li><strong>NAS</strong> — Сетевое хранилище. (<a href="#/SMB">SMB</a>)</li><li><strong>NAT</strong> — Замена частного адреса публичным на роутере. (<a href="#/IP">IP</a>)</li><li><strong>NAT-T</strong> — Обход NAT через UDP 4500. (<a href="#/IPsec">IPsec</a>)</li><li><strong>Neighbour Discovery</strong> — Механизм ICMPv6 для поиска соседей и их MAC. (<a href="#/IPv6">IPv6</a>)</li><li><strong>nginx / HAProxy</strong> — Популярные обратные прокси. (<a href="#/Reverse_Proxy">Обратный прокси</a>)</li><li><strong>Nonce</strong> — Случайное одноразовое число для свежести ключей. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li><li><strong>NTLM</strong> — Вход по схеме «вызов — ответ». (<a href="#/SMB">SMB</a>)</li></ul>
+<h2>O</h2>
+<ul><li><strong>OBS</strong> — Популярная программа для стриминга. (<a href="#/RTMP">RTMP</a>)</li><li><strong>OT</strong> — Операционные технологии — управление физическим оборудованием. (<a href="#/Modbus">Modbus</a>)</li></ul>
+<h2>P</h2>
+<ul><li><strong>PADI/PADO/PADR/PADS</strong> — Четыре сообщения фазы обнаружения PPPoE. (<a href="#/PPPoE">PPPoE</a>)</li><li><strong>ping</strong> — Утилита проверки доступности: Echo Request / Echo Reply. (<a href="#/ICMP">ICMP</a>)</li><li><strong>ping / pong</strong> — Кадры проверки, что соединение живо. (<a href="#/WebSocket">WebSocket</a>)</li><li><strong>PMF</strong> — Защищённые служебные кадры. (<a href="#/WPA3">WPA3</a>)</li><li><strong>PPP</strong> — Протокол связи «точка — точка» с входом и настройкой адреса. (<a href="#/PPPoE">PPPoE</a>)</li></ul>
+<h2>Q</h2>
+<ul><li><strong>QUIC</strong> — Транспорт поверх UDP со встроенным шифрованием. (<a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>)</li></ul>
+<h2>R</h2>
+<ul><li><strong>RADIUS-сервер</strong> — Сервер, проверяющий учётные данные. (<a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>)</li><li><strong>REGISTER</strong> — Регистрация телефона на сервере. (<a href="#/SIP">SIP</a>)</li><li><strong>RETR</strong> — Команда скачивания письма. (<a href="#/POP3">POP3</a>)</li><li><strong>Router Solicitation / Advertisement</strong> — Запрос маршрутизатора и его объявление. (<a href="#/IPv6">IPv6</a>)</li><li><strong>RRSIG</strong> — Подпись набора DNS-записей. (<a href="#/DNSSEC">DNSSEC</a>)</li><li><strong>RTP</strong> — Протокол передачи голоса и видео в реальном времени. (<a href="#/SIP">SIP</a>)</li></ul>
+<h2>S</h2>
+<ul><li><strong>SA (Security Association)</strong> — Набор согласованных параметров защиты. (<a href="#/IPsec">IPsec</a>)</li><li><strong>SACK</strong> — Выборочное подтверждение — какие куски уже получены. (<a href="#/TCP">TCP</a>)</li><li><strong>SAE</strong> — Безопасный обмен на основе пароля (Dragonfly). (<a href="#/WPA3">WPA3</a>)</li><li><strong>SDP</strong> — Текстовое описание медиа: кодеки, адреса. (<a href="#/WebRTC">WebRTC</a>)</li><li><strong>SELECT</strong> — Выбор папки. (<a href="#/IMAP">IMAP</a>)</li><li><strong>SETUP / PLAY / TEARDOWN</strong> — Настроить, начать, завершить поток. (<a href="#/RTSP">RTSP</a>)</li><li><strong>SFTP</strong> — Передача файлов через SSH. (<a href="#/FTP">FTP</a>)</li><li><strong>Site-to-site VPN</strong> — Туннель между офисами. (<a href="#/IPsec">IPsec</a>)</li><li><strong>SLAAC</strong> — Автоматическая настройка адреса без сервера. (<a href="#/IPv6">IPv6</a>)</li><li><strong>SNI</strong> — Имя сайта в Client Hello. (<a href="#/TLS">TLS/SSL</a>)</li><li><strong>SOCKS-прокси</strong> — Прокси, не зависящий от протокола приложения. (<a href="#/SOCKS5">SOCKS5</a>)</li><li><strong>SRTP</strong> — Зашифрованный RTP для медиа. (<a href="#/WebRTC">WebRTC</a>)</li><li><strong>ssh -D</strong> — Запуск SOCKS-прокси через SSH. (<a href="#/SOCKS5">SOCKS5</a>)</li><li><strong>SSID</strong> — Имя беспроводной сети. (<a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>)</li><li><strong>STARTTLS</strong> — Переход незашифрованного соединения на TLS. (<a href="#/SMTP">SMTP</a>)</li><li><strong>Stratum</strong> — Уровень удалённости сервера от эталонных часов. (<a href="#/NTP">NTP</a>)</li><li><strong>STUN</strong> — Сервер, сообщающий устройству его публичный адрес. (<a href="#/WebRTC">WebRTC</a>)</li></ul>
+<h2>T</h2>
+<ul><li><strong>T1–T4</strong> — Метки времени отправки/приёма у клиента и сервера. (<a href="#/NTP">NTP</a>)</li><li><strong>Time Exceeded</strong> — Сообщение «время жизни истекло». (<a href="#/ICMP">ICMP</a>)</li><li><strong>TLD</strong> — Домен верхнего уровня: .com, .ru. (<a href="#/DNS">DNS</a>)</li><li><strong>TLS offloading</strong> — Расшифровка HTTPS на прокси. (<a href="#/Reverse_Proxy">Обратный прокси</a>)</li><li><strong>TLS-запись</strong> — Зашифрованный блок данных. (<a href="#/HTTPS">HTTPS</a>)</li><li><strong>Tor</strong> — Анонимная сеть, предоставляющая SOCKS-интерфейс. (<a href="#/SOCKS5">SOCKS5</a>)</li><li><strong>traceroute / tracert</strong> — Утилита, показывающая путь пакета через увеличение TTL. (<a href="#/ICMP">ICMP</a>)</li><li><strong>TTL</strong> — «Время жизни» пакета: число переходов, после которых пакет уничтожается. (<a href="#/IP">IP</a>)</li><li><strong>TTL записи</strong> — Сколько секунд ответ можно хранить в кэше. (<a href="#/DNS">DNS</a>)</li><li><strong>TURN</strong> — Сервер-ретранслятор, если прямой путь невозможен. (<a href="#/WebRTC">WebRTC</a>)</li></ul>
+<h2>U</h2>
+<ul><li><strong>UPDATE / Withdraw</strong> — Объявление и отзыв маршрутов. (<a href="#/BGP">BGP</a>)</li><li><strong>Upgrade</strong> — HTTP-заголовок с просьбой сменить протокол. (<a href="#/WebSocket">WebSocket</a>)</li><li><strong>URL</strong> — Адрес ресурса: схема, хост, путь. (<a href="#/HTTP">HTTP</a>)</li></ul>
+<h2>V</h2>
+<ul><li><strong>VoIP</strong> — Голосовая связь по IP. (<a href="#/SIP">SIP</a>)</li><li><strong>VPN</strong> — Виртуальная частная сеть — зашифрованный туннель. (<a href="#/WireGuard">WireGuard</a>)</li></ul>
+<h2>X</h2>
+<ul><li><strong>X-Forwarded-For</strong> — Заголовок с настоящим IP посетителя. (<a href="#/Reverse_Proxy">Обратный прокси</a>)</li></ul>
+</template>
+<template id="t-Карта_связей">
+<h1>Карта связей между протоколами</h1>
+<p>Протоколы не работают поодиночке: они вкладываются друг в друга (стек) и дополняют друг друга.</p>
+<h2>Что с чем связано</h2><div class="tbl" tabindex="0" role="region" aria-label="Таблица связей"><table><thead><tr><th scope="col">Протокол</th><th scope="col">Связан с</th></tr></thead><tbody><tr><td><a href="#/Ethernet">Ethernet</a></td><td><a href="#/IP">IP</a>, <a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>, <a href="#/PPPoE">PPPoE</a>, <a href="#/IPv6">IPv6</a>, <a href="#/IGMP">IGMP</a>, <a href="#/SMB">SMB</a></td></tr><tr><td><a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a></td><td><a href="#/WPA3">WPA3</a>, <a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>, <a href="#/Ethernet">Ethernet</a>, <a href="#/Captive_Portal">Captive Portal</a>, <a href="#/DHCP">DHCP</a></td></tr><tr><td><a href="#/PPPoE">PPPoE</a></td><td><a href="#/Ethernet">Ethernet</a>, <a href="#/IP">IP</a>, <a href="#/DHCP">DHCP</a></td></tr><tr><td><a href="#/IP">IP</a></td><td><a href="#/TCP">TCP</a>, <a href="#/UDP">UDP</a>, <a href="#/ICMP">ICMP</a>, <a href="#/IPv6">IPv6</a>, <a href="#/Ethernet">Ethernet</a>, <a href="#/BGP">BGP</a>, <a href="#/PPPoE">PPPoE</a>, <a href="#/IGMP">IGMP</a>, <a href="#/DHCP">DHCP</a>, <a href="#/WireGuard">WireGuard</a>, <a href="#/IPsec">IPsec</a>, <a href="#/Modbus">Modbus</a></td></tr><tr><td><a href="#/IPv6">IPv6</a></td><td><a href="#/IP">IP</a>, <a href="#/ICMP">ICMP</a>, <a href="#/DHCP">DHCP</a>, <a href="#/Ethernet">Ethernet</a></td></tr><tr><td><a href="#/ICMP">ICMP</a></td><td><a href="#/IP">IP</a>, <a href="#/IPv6">IPv6</a>, <a href="#/UDP">UDP</a></td></tr><tr><td><a href="#/IGMP">IGMP</a></td><td><a href="#/IP">IP</a>, <a href="#/UDP">UDP</a>, <a href="#/Ethernet">Ethernet</a></td></tr><tr><td><a href="#/BGP">BGP</a></td><td><a href="#/IP">IP</a>, <a href="#/TCP">TCP</a></td></tr><tr><td><a href="#/TCP">TCP</a></td><td><a href="#/IP">IP</a>, <a href="#/UDP">UDP</a>, <a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>, <a href="#/HTTP">HTTP</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/BGP">BGP</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/WebSocket">WebSocket</a>, <a href="#/SMTP">SMTP</a>, <a href="#/POP3">POP3</a>, <a href="#/IMAP">IMAP</a>, <a href="#/FTP">FTP</a>, <a href="#/SMB">SMB</a>, <a href="#/SSH">SSH</a>, <a href="#/RTSP">RTSP</a>, <a href="#/RTMP">RTMP</a>, <a href="#/SOCKS5">SOCKS5</a>, <a href="#/Modbus">Modbus</a></td></tr><tr><td><a href="#/UDP">UDP</a></td><td><a href="#/TCP">TCP</a>, <a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>, <a href="#/DNS">DNS</a>, <a href="#/WebRTC">WebRTC</a>, <a href="#/SIP">SIP</a>, <a href="#/NTP">NTP</a>, <a href="#/DHCP">DHCP</a>, <a href="#/IP">IP</a>, <a href="#/ICMP">ICMP</a>, <a href="#/IGMP">IGMP</a>, <a href="#/RTSP">RTSP</a>, <a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>, <a href="#/SOCKS5">SOCKS5</a>, <a href="#/WireGuard">WireGuard</a>, <a href="#/IPsec">IPsec</a></td></tr><tr><td><a href="#/QUIC_HTTP3">QUIC / HTTP/3</a></td><td><a href="#/UDP">UDP</a>, <a href="#/TCP">TCP</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/HTTP">HTTP</a>, <a href="#/HTTPS">HTTPS</a></td></tr><tr><td><a href="#/DNS">DNS</a></td><td><a href="#/UDP">UDP</a>, <a href="#/DNS_over_HTTPS">DNS over HTTPS</a>, <a href="#/DNSSEC">DNSSEC</a>, <a href="#/HTTP">HTTP</a>, <a href="#/SMTP">SMTP</a>, <a href="#/DHCP">DHCP</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/Captive_Portal">Captive Portal</a></td></tr><tr><td><a href="#/DHCP">DHCP</a></td><td><a href="#/UDP">UDP</a>, <a href="#/IP">IP</a>, <a href="#/DNS">DNS</a>, <a href="#/IPv6">IPv6</a>, <a href="#/Captive_Portal">Captive Portal</a>, <a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>, <a href="#/PPPoE">PPPoE</a></td></tr><tr><td><a href="#/NTP">NTP</a></td><td><a href="#/UDP">UDP</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/HTTP">HTTP</a></td><td><a href="#/TCP">TCP</a>, <a href="#/DNS">DNS</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/WebSocket">WebSocket</a>, <a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>, <a href="#/HTTP_Proxy">HTTP-прокси</a>, <a href="#/Reverse_Proxy">Обратный прокси</a>, <a href="#/SIP">SIP</a>, <a href="#/Captive_Portal">Captive Portal</a></td></tr><tr><td><a href="#/HTTPS">HTTPS</a></td><td><a href="#/HTTP">HTTP</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/TCP">TCP</a>, <a href="#/DNS">DNS</a>, <a href="#/DNS_over_HTTPS">DNS over HTTPS</a>, <a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>, <a href="#/HTTP_Proxy">HTTP-прокси</a>, <a href="#/Reverse_Proxy">Обратный прокси</a></td></tr><tr><td><a href="#/WebSocket">WebSocket</a></td><td><a href="#/HTTP">HTTP</a>, <a href="#/TCP">TCP</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/WebRTC">WebRTC</a></td></tr><tr><td><a href="#/SMTP">SMTP</a></td><td><a href="#/POP3">POP3</a>, <a href="#/IMAP">IMAP</a>, <a href="#/DNS">DNS</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/TCP">TCP</a></td></tr><tr><td><a href="#/POP3">POP3</a></td><td><a href="#/IMAP">IMAP</a>, <a href="#/SMTP">SMTP</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/TCP">TCP</a></td></tr><tr><td><a href="#/IMAP">IMAP</a></td><td><a href="#/POP3">POP3</a>, <a href="#/SMTP">SMTP</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/TCP">TCP</a></td></tr><tr><td><a href="#/FTP">FTP</a></td><td><a href="#/TCP">TCP</a>, <a href="#/SSH">SSH</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/SMB">SMB</a></td></tr><tr><td><a href="#/SMB">SMB</a></td><td><a href="#/TCP">TCP</a>, <a href="#/FTP">FTP</a>, <a href="#/Ethernet">Ethernet</a></td></tr><tr><td><a href="#/SSH">SSH</a></td><td><a href="#/TCP">TCP</a>, <a href="#/FTP">FTP</a>, <a href="#/SOCKS5">SOCKS5</a>, <a href="#/WireGuard">WireGuard</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/WebRTC">WebRTC</a></td><td><a href="#/UDP">UDP</a>, <a href="#/SIP">SIP</a>, <a href="#/WebSocket">WebSocket</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/SIP">SIP</a></td><td><a href="#/UDP">UDP</a>, <a href="#/WebRTC">WebRTC</a>, <a href="#/RTSP">RTSP</a>, <a href="#/HTTP">HTTP</a></td></tr><tr><td><a href="#/RTSP">RTSP</a></td><td><a href="#/SIP">SIP</a>, <a href="#/RTMP">RTMP</a>, <a href="#/UDP">UDP</a>, <a href="#/TCP">TCP</a></td></tr><tr><td><a href="#/RTMP">RTMP</a></td><td><a href="#/RTSP">RTSP</a>, <a href="#/TCP">TCP</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/TLS">TLS/SSL</a></td><td><a href="#/TCP">TCP</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/QUIC_HTTP3">QUIC / HTTP/3</a>, <a href="#/SMTP">SMTP</a>, <a href="#/IMAP">IMAP</a>, <a href="#/DNS_over_HTTPS">DNS over HTTPS</a>, <a href="#/Reverse_Proxy">Обратный прокси</a>, <a href="#/RADIUS_802.1X">RADIUS / 802.1X</a>, <a href="#/NTP">NTP</a>, <a href="#/WebSocket">WebSocket</a>, <a href="#/POP3">POP3</a>, <a href="#/FTP">FTP</a>, <a href="#/SSH">SSH</a>, <a href="#/WebRTC">WebRTC</a>, <a href="#/RTMP">RTMP</a>, <a href="#/DNSSEC">DNSSEC</a>, <a href="#/HTTP_Proxy">HTTP-прокси</a></td></tr><tr><td><a href="#/DNS_over_HTTPS">DNS over HTTPS</a></td><td><a href="#/DNS">DNS</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/DNSSEC">DNSSEC</a></td></tr><tr><td><a href="#/DNSSEC">DNSSEC</a></td><td><a href="#/DNS">DNS</a>, <a href="#/DNS_over_HTTPS">DNS over HTTPS</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/WPA3">WPA3</a></td><td><a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>, <a href="#/RADIUS_802.1X">RADIUS / 802.1X</a></td></tr><tr><td><a href="#/RADIUS_802.1X">RADIUS / 802.1X</a></td><td><a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>, <a href="#/WPA3">WPA3</a>, <a href="#/TLS">TLS/SSL</a>, <a href="#/UDP">UDP</a></td></tr><tr><td><a href="#/HTTP_Proxy">HTTP-прокси</a></td><td><a href="#/HTTP">HTTP</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/SOCKS5">SOCKS5</a>, <a href="#/Reverse_Proxy">Обратный прокси</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/SOCKS5">SOCKS5</a></td><td><a href="#/HTTP_Proxy">HTTP-прокси</a>, <a href="#/SSH">SSH</a>, <a href="#/TCP">TCP</a>, <a href="#/UDP">UDP</a></td></tr><tr><td><a href="#/Reverse_Proxy">Обратный прокси</a></td><td><a href="#/HTTP_Proxy">HTTP-прокси</a>, <a href="#/HTTP">HTTP</a>, <a href="#/HTTPS">HTTPS</a>, <a href="#/TLS">TLS/SSL</a></td></tr><tr><td><a href="#/WireGuard">WireGuard</a></td><td><a href="#/IPsec">IPsec</a>, <a href="#/UDP">UDP</a>, <a href="#/IP">IP</a>, <a href="#/SSH">SSH</a></td></tr><tr><td><a href="#/IPsec">IPsec</a></td><td><a href="#/WireGuard">WireGuard</a>, <a href="#/IP">IP</a>, <a href="#/UDP">UDP</a></td></tr><tr><td><a href="#/Captive_Portal">Captive Portal</a></td><td><a href="#/Wi-Fi_WPA2">Wi-Fi (WPA2)</a>, <a href="#/HTTP">HTTP</a>, <a href="#/DHCP">DHCP</a>, <a href="#/DNS">DNS</a></td></tr><tr><td><a href="#/Modbus">Modbus</a></td><td><a href="#/TCP">TCP</a>, <a href="#/IP">IP</a></td></tr></tbody></table></div>
+<h2>Типичные цепочки протоколов</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">Сценарий</th><th scope="col">Цепочка</th></tr></thead><tbody><tr><td>Открытие сайта</td><td>Ethernet/Wi-Fi → IP → UDP → DNS, затем IP → TCP → TLS → HTTP</td></tr><tr><td>Современный сайт</td><td>IP → UDP → QUIC (встроенный TLS 1.3) → HTTP/3</td></tr><tr><td>Отправка письма</td><td>TCP → TLS → SMTP (сервер получателя ищется по MX-записи DNS)</td></tr><tr><td>Видеозвонок в браузере</td><td>сигнализация через WebSocket/HTTPS, затем UDP → DTLS → SRTP (WebRTC)</td></tr><tr><td>Подключение к Wi-Fi дома</td><td>Wi-Fi (WPA2/WPA3) → DHCP (адрес) → DNS</td></tr><tr><td>Подключение к Wi-Fi в офисе</td><td>Wi-Fi → 802.1X/EAP → RADIUS → 4-стороннее рукопожатие → DHCP</td></tr><tr><td>Wi-Fi в кафе</td><td>Wi-Fi → DHCP → проверочный HTTP-запрос → Captive Portal</td></tr><tr><td>Удалённая работа</td><td>IP → UDP → WireGuard/IPsec (туннель) → корпоративная сеть</td></tr><tr><td>Выход домашнего роутера в интернет</td><td>Ethernet → PPPoE (вход, публичный IP) → IP → BGP-маршруты провайдеров</td></tr></tbody></table></div>
+<h2>Кто на чём работает</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">Транспорт</th><th scope="col">Протоколы</th></tr></thead><tbody><tr><td>TCP</td><td>HTTP, HTTPS, WebSocket, TLS, SMTP, POP3, IMAP, FTP, SMB, SSH, RTSP (управление), RTMP, BGP, SOCKS5, HTTP-прокси, Modbus/TCP, DNS (для больших ответов)</td></tr><tr><td>UDP</td><td>DNS, DHCP, NTP, QUIC/HTTP3, WebRTC (медиа), SIP, RTP (голос и видео), WireGuard, IPsec (IKE), RADIUS</td></tr><tr><td>Прямо поверх IP</td><td>ICMP (протокол 1), IGMP (протокол 2), ESP в IPsec (протокол 50)</td></tr><tr><td>Ниже IP (канальный уровень)</td><td>Ethernet, Wi-Fi, WPA3, 802.1X, PPPoE</td></tr></tbody></table></div>
+<h2>Пары «открытый — защищённый»</h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Таблица"><table><thead><tr><th scope="col">Открытый</th><th scope="col">Защищённый вариант</th></tr></thead><tbody><tr><td>HTTP</td><td>HTTPS, HTTP/3 (QUIC)</td></tr><tr><td>DNS</td><td>DNS over HTTPS (скрывает), DNSSEC (подтверждает подлинность)</td></tr><tr><td>FTP</td><td>SFTP (через SSH), FTPS</td></tr><tr><td>Wi-Fi WPA2</td><td>WPA3, WPA2/3-Enterprise (802.1X + RADIUS)</td></tr><tr><td>SMTP / POP3 / IMAP</td><td>Те же протоколы поверх TLS (465, 995, 993)</td></tr><tr><td>RTMP</td><td>RTMPS</td></tr><tr><td>Modbus</td><td>Встроенной защиты нет — нужна изоляция сети</td></tr></tbody></table></div>
+</template>
+<template id="t-Ethernet">
+<h1>Ethernet</h1>
+<p class="full">Ethernet и коммутаторы</p>
+<h2>Суть</h2>
+<p>Ethernet — основа почти всех проводных сетей; точки доступа Wi-Fi тоже передают трафик в Ethernet. У каждой сетевой карты есть 48-битный MAC-адрес. Кадр указывает, кому он предназначен и кто его отправил, а коммутатор доставляет его: запоминает, за каким портом находится каждый адрес, и отправляет кадр только туда, куда нужно.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Кто владеет NAS? — широковещательный ARP-запрос ищет MAC-адрес</li><li>Запомнить и разослать — коммутатор запоминает порт ноутбука и рассылает кадр на все порты</li><li>Отвечает только NAS — ответ уходит в один порт</li><li>От порта к порту — кадры идут только туда, куда нужно</li><li>За пределы сети — кадр адресуется маршрутизатору</li><li>Новый кадр — на каждом переходе пакет заново упаковывается</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>MAC-адрес</strong> — Уникальный 48-битный адрес сетевой карты.</li><li><strong>Кадр (frame)</strong> — Единица данных канального уровня.</li><li><strong>Коммутатор (switch)</strong> — Устройство, которое учится, за каким портом какой MAC, и пересылает кадры адресно.</li><li><strong>ARP</strong> — Протокол, находящий MAC-адрес по IP-адресу (IPv4).</li><li><strong>FCS</strong> — Контрольная сумма в конце кадра для обнаружения ошибок.</li><li><strong>Широковещательная рассылка</strong> — Кадр на адрес FF:FF:FF:FF:FF:FF, получают все устройства сети.</li></ul>
+</template>
+<template id="t-Wi-Fi_WPA2">
+<h1>Wi-Fi (WPA2)</h1>
+<p class="full">Wi-Fi 802.11 с защитой WPA2</p>
+<h2>Суть</h2>
+<p>Wi-Fi передаёт сеть по радио. Прежде чем отправить данные, устройство должно найти сеть, подключиться к ней и доказать, что знает пароль. В WPA2-Personal таким доказательством служит четырёхстороннее рукопожатие: четыре коротких сообщения превращают пароль в свежие ключи шифрования, а сам пароль по воздуху не передаётся.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Найти сеть — маяк (beacon), затем запрос probe</li><li>Подключиться — две формальности: аутентификация и ассоциация</li><li>Сообщения 1 и 2 — обмен случайными числами (nonce)</li><li>Сообщения 3 и 4 — установка ключей</li><li>Шифрование включено — и что ещё может сделать подслушивающий</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>SSID</strong> — Имя беспроводной сети.</li><li><strong>Маяк (beacon)</strong> — Кадр, которым точка доступа объявляет о своей сети.</li><li><strong>Ассоциация</strong> — Регистрация устройства на точке доступа.</li><li><strong>4-стороннее рукопожатие</strong> — Обмен 4 сообщениями для получения ключей из пароля.</li><li><strong>Nonce</strong> — Случайное одноразовое число для свежести ключей.</li><li><strong>CCMP / AES</strong> — Алгоритм шифрования кадров в WPA2.</li><li><strong>Точка доступа (AP)</strong> — Устройство, создающее Wi-Fi сеть.</li></ul>
+</template>
+<template id="t-PPPoE">
+<h1>PPPoE</h1>
+<p class="full">Point-to-Point Protocol over Ethernet</p>
+<h2>Суть</h2>
+<p>Многие DSL- и оптические провайдеры требуют, чтобы домашний роутер «вошёл» перед выходом в интернет. PPPoE позволяет это: роутер находит сервер доступа провайдера, открывает с ним сеанс, внутри запускает PPP — согласует параметры канала, входит по логину и паролю от провайдера и получает публичный IP-адрес. Затем каждый пакет несёт 8-байтовый заголовок PPPoE.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Есть кто-нибудь? — роутер ищет сервер доступа (PADI)</li><li>Выбрать сервер — номер сеанса для линии</li><li>Параметры канала — LCP согласует размер и способ входа</li><li>Вход — проверка пароля без передачи пароля (CHAP)</li><li>Получить адрес — IPCP выдаёт публичный IP</li><li>В сети — каждый пакет в 8-байтовой обёртке</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>PPP</strong> — Протокол связи «точка — точка» с входом и настройкой адреса.</li><li><strong>PADI/PADO/PADR/PADS</strong> — Четыре сообщения фазы обнаружения PPPoE.</li><li><strong>LCP</strong> — Протокол настройки параметров канала PPP.</li><li><strong>CHAP</strong> — Вход по схеме «вызов — ответ» без передачи пароля.</li><li><strong>IPCP</strong> — Протокол выдачи IP-адреса в PPP.</li><li><strong>MTU</strong> — Максимальный размер пакета; у PPPoE — 1492 байта.</li></ul>
+</template>
+<template id="t-IP">
+<h1>IP</h1>
+<p class="full">Internet Protocol</p>
+<h2>Суть</h2>
+<p>IP даёт каждому устройству адрес и переносит пакеты из сети в сеть. Каждый маршрутизатор смотрит только на адрес назначения и выбирает следующий переход. IP работает «по возможности» (best effort): не обещает ни доставки, ни порядка — это добавляет TCP поверх.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Своя сеть или нет? — адрес сравнивается с подсетью</li><li>Найти маршрутизатор — ARP превращает IP в MAC</li><li>Отправить пакет — адреса, TTL и протокол</li><li>NAT, затем переход за переходом — роутер переписывает адрес и пересылает</li><li>Ответ возвращается — NAT переводит его обратно для ноутбука</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>IP-адрес</strong> — Числовой адрес устройства в сети.</li><li><strong>Подсеть / маска</strong> — Диапазон адресов одной локальной сети.</li><li><strong>TTL</strong> — «Время жизни» пакета: число переходов, после которых пакет уничтожается.</li><li><strong>Маршрутизация</strong> — Выбор следующего перехода по адресу назначения.</li><li><strong>NAT</strong> — Замена частного адреса публичным на роутере.</li><li><strong>Best effort</strong> — Доставка без гарантий.</li></ul>
+</template>
+<template id="t-IPv6">
+<h1>IPv6</h1>
+<p class="full">IPv6: SLAAC и обнаружение соседей</p>
+<h2>Суть</h2>
+<p>Адреса IPv6 имеют длину 128 бит — хватит каждому устройству. Устройство обычно настраивается само, без DHCP: создаёт локальный адрес канала, спрашивает маршрутизатор и строит глобальный адрес из объявленного префикса (SLAAC). Обнаружение соседей (часть ICMPv6) находит MAC-адреса — то, что в IPv4 делает ARP.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Сначала link-local — адрес создаётся самим ноутбуком</li><li>Есть маршрутизаторы? — Router Solicitation</li><li>Ответ роутера — префикс, MTU и DNS одним сообщением</li><li>Глобальный адрес — префикс + идентификатор интерфейса</li><li>Поиск соседа — кто владеет адресом (работа ARP)</li><li>Готово — без DHCP и без NAT</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>SLAAC</strong> — Автоматическая настройка адреса без сервера.</li><li><strong>Link-local адрес</strong> — Адрес fe80::…, работающий только в своей сети.</li><li><strong>Префикс</strong> — Первая часть адреса, общая для сети.</li><li><strong>Router Solicitation / Advertisement</strong> — Запрос маршрутизатора и его объявление.</li><li><strong>Neighbour Discovery</strong> — Механизм ICMPv6 для поиска соседей и их MAC.</li><li><strong>ICMPv6</strong> — Служебные сообщения для IPv6.</li></ul>
+</template>
+<template id="t-ICMP">
+<h1>ICMP</h1>
+<p class="full">Internet Control Message Protocol</p>
+<h2>Суть</h2>
+<p>ICMP — это способ сети сообщать о проблемах: маршрутизатор говорит, что время пакета истекло, сервер — что на порту никто не слушает. На этих сообщениях построены утилиты ping и traceroute. ICMP передаётся внутри IP, но не несёт данных приложений.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Ping — эхо-запрос</li><li>Эхо-ответ — измерение времени туда-обратно</li><li>TTL 1 — отвечает первый маршрутизатор</li><li>TTL 2 — отвечает следующий</li><li>Это traceroute — TTL 1, 2, 3 … до цели</li><li>Недоступно — на порту никто не слушает</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>ping</strong> — Утилита проверки доступности: Echo Request / Echo Reply.</li><li><strong>traceroute / tracert</strong> — Утилита, показывающая путь пакета через увеличение TTL.</li><li><strong>Time Exceeded</strong> — Сообщение «время жизни истекло».</li><li><strong>Destination Unreachable</strong> — Сообщение «адресат недоступен».</li><li><strong>Тип и код</strong> — Поля, определяющие вид ICMP-сообщения.</li></ul>
+</template>
+<template id="t-IGMP">
+<h1>IGMP</h1>
+<p class="full">Internet Group Management Protocol</p>
+<h2>Суть</h2>
+<p>Групповая рассылка (multicast) отправляет один поток на групповой адрес, а сеть копирует его только туда, где он нужен — так провайдеры доставляют телеканалы IPTV. IGMP — способ, которым устройство сообщает маршрутизатору, какие группы ему нужны. Коммутаторы подслушивают эти сообщения (IGMP snooping), и поток идёт только на запросившие порты.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Выбор канала — ТВ-приставка вступает в группу</li><li>Запрос к провайдеру — роутер вступает за весь дом</li><li>Канал идёт — только туда, где его просили</li><li>Второй экран — ноутбук тоже подключается</li><li>Ещё смотрите? — роутер регулярно опрашивает</li><li>Выход — ноутбук перестаёт смотреть</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Multicast</strong> — Доставка одного потока группе получателей.</li><li><strong>Групповой адрес</strong> — IP-адрес из диапазона 224.0.0.0/4.</li><li><strong>Membership Report</strong> — Сообщение «хочу получать группу».</li><li><strong>IGMP snooping</strong> — Подслушивание IGMP коммутатором для адресной рассылки.</li><li><strong>IPTV</strong> — Телевидение по IP-сети.</li></ul>
+</template>
+<template id="t-BGP">
+<h1>BGP</h1>
+<p class="full">Border Gateway Protocol</p>
+<h2>Суть</h2>
+<p>Интернет — сеть сетей: десятки тысяч сетей провайдеров, облаков, университетов и компаний, у каждой свой номер AS. BGP — способ, которым их пограничные маршрутизаторы сообщают друг другу, какие адреса они могут достичь. Каждый передаёт узнанное дальше, добавляя свой номер, и так каждая сеть строит свою карту путей ко всем адресам. (На сайте BGP отнесён к прикладному уровню, так как работает поверх TCP, но по смыслу это маршрутизация.)</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Много сетей — у каждой свой номер</li><li>Открыть сеанс — TCP на порт 179</li><li>Приветствие — OPEN, затем KEEPALIVE</li><li>Объявить маршрут — сеть хостинга: «у меня эти адреса»</li><li>Передано дальше — каждая сеть добавляет свой номер</li><li>Следование маршруту — пакеты идут, куда сказал BGP</li><li>Отзыв — маршруты можно забрать обратно</li><li>Проблемы доверия — BGP верит соседям</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>AS (автономная система)</strong> — Сеть одной организации с единой политикой маршрутизации.</li><li><strong>ASN</strong> — Номер автономной системы.</li><li><strong>Пиринг</strong> — Сеанс BGP между двумя сетями.</li><li><strong>AS_PATH</strong> — Список сетей, через которые прошло объявление.</li><li><strong>UPDATE / Withdraw</strong> — Объявление и отзыв маршрутов.</li><li><strong>Угон маршрута (hijack)</strong> — Ложное объявление чужих адресов.</li></ul>
+</template>
+<template id="t-TCP">
+<h1>TCP</h1>
+<p class="full">Transmission Control Protocol</p>
+<h2>Суть</h2>
+<p>TCP превращает доставку пакетов «по возможности» в надёжный упорядоченный поток байтов. Он нумерует каждый байт, подтверждает полученное, повторно отправляет потерянное и регулирует скорость отправителя, чтобы не перегрузить ни получателя, ни сеть.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Открыть соединение — тройное рукопожатие SYN, SYN-ACK, ACK</li><li>Отправить данные — каждый байт пронумерован</li><li>Два сегмента назад — один из них потерян</li><li>Пробел замечен — дублирующий ACK с SACK</li><li>Повторить пропуск — только недостающие байты</li><li>Закрыть соединение — каждая сторона прощается (FIN)</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Тройное рукопожатие</strong> — SYN → SYN-ACK → ACK — установка соединения.</li><li><strong>Порядковый номер (Seq)</strong> — Номер первого байта сегмента.</li><li><strong>ACK</strong> — Подтверждение полученных данных.</li><li><strong>SACK</strong> — Выборочное подтверждение — какие куски уже получены.</li><li><strong>Повторная передача</strong> — Отправка потерянных данных заново.</li><li><strong>Управление перегрузкой</strong> — Регулировка скорости отправки.</li><li><strong>FIN</strong> — Флаг завершения соединения.</li></ul>
+</template>
+<template id="t-UDP">
+<h1>UDP</h1>
+<p class="full">User Datagram Protocol</p>
+<h2>Суть</h2>
+<p>UDP отправляет данные независимыми пакетами — датаграммами, без соединения, подтверждений и повторов. Поэтому он быстрый и лёгкий: подходит для голоса, видео, игр и DNS, где опоздавший ответ хуже потерянного.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Отправить сразу — без рукопожатия</li><li>Поток датаграмм — каждые 20 мс, каждая сама по себе</li><li>Потеряна в пути — никто её не повторяет</li><li>Ответы приходят — голос собеседника</li><li>Решает приложение — надёжность на совести программы</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Датаграмма</strong> — Самостоятельный пакет UDP.</li><li><strong>Без соединения</strong> — Данные отправляются без предварительной установки связи.</li><li><strong>Джиттер</strong> — Неравномерность задержки пакетов.</li><li><strong>Потеря пакетов</strong> — Пакеты, не дошедшие до получателя; UDP их не повторяет.</li></ul>
+</template>
+<template id="t-QUIC_HTTP3">
+<h1>QUIC / HTTP/3</h1>
+<p class="full">HTTP/3 поверх QUIC</p>
+<h2>Суть</h2>
+<p>QUIC — новый транспорт поверх UDP со встроенным TLS 1.3. Первые пакеты выполняют транспортное и криптографическое рукопожатие одновременно, поэтому запрос страницы уходит уже через один круговой обмен. QUIC несёт много потоков сразу, так что один потерянный пакет не тормозит остальные, и переживает смену сети. HTTP/3 — это HTTP поверх QUIC.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Выбор HTTP/3 — прошлый визит сообщил, что сервер умеет</li><li>Initial-пакеты — Client Hello сразу</li><li>Server Hello — затем сертификат, уже зашифрован</li><li>Finished + GET — запрос через один RTT</li><li>Ответ — в своём потоке</li><li>Новая сеть — соединение узнаётся по ID, а не по адресу</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>QUIC</strong> — Транспорт поверх UDP со встроенным шифрованием.</li><li><strong>HTTP/3</strong> — Версия HTTP, работающая поверх QUIC.</li><li><strong>Поток (stream)</strong> — Независимый канал внутри одного соединения.</li><li><strong>0-RTT</strong> — Отправка данных сразу при повторном подключении.</li><li><strong>Connection ID</strong> — Идентификатор соединения, позволяющий сменить сеть без разрыва.</li><li><strong>Блокировка начала очереди</strong> — Проблема TCP, когда одна потеря задерживает всё; QUIC её устраняет.</li></ul>
+</template>
+<template id="t-DNS">
+<h1>DNS</h1>
+<p class="full">Domain Name System</p>
+<h2>Суть</h2>
+<p>DNS превращает имена вроде www.example.com в IP-адреса, по которым компьютеры находят друг друга. Ни один сервер не знает всех имён: система — это иерархия серверов, а ответы кэшируются по пути, так что большинству запросов не приходится идти далеко.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Спросить резолвер — ноутбук передаёт вопрос</li><li>Корневой сервер — указывает путь к .com</li><li>Сервер TLD .com — указывает путь к example.com</li><li>Авторитетный сервер — даёт настоящий ответ</li><li>Ответ и кэш — ноутбук получает адрес и запоминает на час</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Доменное имя</strong> — Человекочитаемое имя узла.</li><li><strong>Резолвер</strong> — Сервер, выполняющий поиск за клиента (например, 8.8.8.8).</li><li><strong>Корневой сервер</strong> — Вершина иерархии DNS.</li><li><strong>TLD</strong> — Домен верхнего уровня: .com, .ru.</li><li><strong>Авторитетный сервер</strong> — Сервер, хранящий записи конкретного домена.</li><li><strong>Запись A / AAAA</strong> — Сопоставление имени с IPv4 / IPv6 адресом.</li><li><strong>Запись MX</strong> — Почтовый сервер домена.</li><li><strong>TTL записи</strong> — Сколько секунд ответ можно хранить в кэше.</li></ul>
+</template>
+<template id="t-DHCP">
+<h1>DHCP</h1>
+<p class="full">Dynamic Host Configuration Protocol</p>
+<h2>Суть</h2>
+<p>DHCP выдаёт устройству всё, что нужно для работы в сети: IP-адрес, маску подсети, маршрутизатор (шлюз) и DNS-серверы. Адреса выдаются в аренду на срок и продлеваются, пока устройство остаётся в сети.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Нет адреса — ноутбук подключается к сети</li><li>Discover — крик на всю сеть</li><li>Offer — роутер предлагает адрес</li><li>Request — принять, вслух</li><li>Acknowledge — адрес закреплён за ноутбуком</li><li>Renew — продление на половине аренды</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>DORA</strong> — Discover, Offer, Request, Acknowledge — четыре шага получения адреса.</li><li><strong>Аренда (lease)</strong> — Срок, на который выдан адрес.</li><li><strong>Шлюз по умолчанию</strong> — Маршрутизатор для выхода из сети.</li><li><strong>DHCP-сервер</strong> — Обычно встроен в домашний роутер.</li></ul>
+</template>
+<template id="t-NTP">
+<h1>NTP</h1>
+<p class="full">Network Time Protocol</p>
+<h2>Суть</h2>
+<p>Часы компьютеров уходят на секунды за неделю, а от них многое зависит: у сертификатов есть даты, входы и платежи истекают, журналы разных машин должны совпадать. NTP устанавливает часы по серверу времени. Один маленький запрос и ответ несут четыре метки времени — достаточно, чтобы вычислить, насколько отстают часы и сколько заняла сеть.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Часы уходят — часы ноутбука немного отстают</li><li>Запрос времени — T1: когда ушёл запрос</li><li>Ответ — T2 и T3 от сервера, T4 при получении</li><li>Смещение — четыре времени, два ответа</li><li>Плавная подстройка — без скачков назад</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Смещение (offset)</strong> — Насколько локальные часы отличаются от точного времени.</li><li><strong>Задержка (delay)</strong> — Время прохождения запроса по сети.</li><li><strong>T1–T4</strong> — Метки времени отправки/приёма у клиента и сервера.</li><li><strong>Stratum</strong> — Уровень удалённости сервера от эталонных часов.</li></ul>
+</template>
+<template id="t-HTTP">
+<h1>HTTP</h1>
+<p class="full">Hypertext Transfer Protocol</p>
+<h2>Суть</h2>
+<p>HTTP — протокол веба: клиент запрашивает ресурс, например HTML-страницу, а сервер отвечает кодом состояния, заголовками и обычно телом. Каждый обмен — это один запрос и один ответ, записанные читаемым текстом в HTTP/1.1.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Запрос клиента — браузер готовит запрос</li><li>Разрешение DNS — поиск IP-адреса сервера</li><li>TCP-соединение — установка надёжной связи</li><li>Обмен HTTP — сообщения запроса и ответа</li><li>Отрисовка страницы — браузер показывает содержимое</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Запрос / ответ</strong> — Основная единица обмена HTTP.</li><li><strong>Метод</strong> — Действие: GET — получить, POST — отправить, PUT — заменить, DELETE — удалить.</li><li><strong>Код состояния</strong> — 200 OK, 301 перенаправление, 404 не найдено, 500 ошибка сервера.</li><li><strong>Заголовки</strong> — Служебные поля: Host, Content-Type и др.</li><li><strong>Тело (body)</strong> — Содержимое: HTML, JSON, изображение.</li><li><strong>URL</strong> — Адрес ресурса: схема, хост, путь.</li></ul>
+</template>
+<template id="t-HTTPS">
+<h1>HTTPS</h1>
+<p class="full">HTTP Secure</p>
+<h2>Суть</h2>
+<p>HTTPS — это HTTP внутри зашифрованного TLS-соединения. TLS доказывает сертификатом, что сервер тот, за кого себя выдаёт, согласует свежие ключи и защищает каждый запрос и ответ от чтения и изменения по пути.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Защищённый запрос — браузер просит https://</li><li>Поиск DNS — как у HTTP, не зашифрован</li><li>TCP-рукопожатие — соединение с портом 443</li><li>TLS-рукопожатие — ключи и проверка сертификата</li><li>Зашифрованный обмен — HTTP внутри TLS-записей</li><li>Отрисовка — браузер показывает замок</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Сертификат</strong> — Документ, подтверждающий, что ключ принадлежит домену.</li><li><strong>Центр сертификации (CA)</strong> — Организация, подписывающая сертификаты.</li><li><strong>Замок в браузере</strong> — Признак защищённого соединения.</li><li><strong>TLS-запись</strong> — Зашифрованный блок данных.</li></ul>
+</template>
+<template id="t-WebSocket">
+<h1>WebSocket</h1>
+<p class="full">Протокол WebSocket</p>
+<h2>Суть</h2>
+<p>WebSocket держит одно открытое соединение между страницей и сервером, так что любая сторона может отправить сообщение в любой момент: чаты, спортивные счета, игры, совместные документы. Он начинается как обычный HTTP-запрос с просьбой об обновлении (Upgrade); после этого сообщения идут маленькими кадрами с заголовком всего в несколько байт.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>TCP-соединение — как для HTTP</li><li>Просьба об обновлении — HTTP-запрос с Upgrade: websocket</li><li>Смена протокола — ответ 101, дальше WebSocket</li><li>Живые обновления — маленькие кадры с любой стороны</li><li>Поддержание — ping и pong</li><li>Закрытие — по кадру close в каждую сторону</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Upgrade</strong> — HTTP-заголовок с просьбой сменить протокол.</li><li><strong>101 Switching Protocols</strong> — Ответ сервера о переходе на WebSocket.</li><li><strong>Кадр (frame)</strong> — Единица сообщения WebSocket.</li><li><strong>ping / pong</strong> — Кадры проверки, что соединение живо.</li><li><strong>Полнодуплексная связь</strong> — Обе стороны передают одновременно.</li></ul>
+</template>
+<template id="t-SMTP">
+<h1>SMTP</h1>
+<p class="full">Simple Mail Transfer Protocol</p>
+<h2>Суть</h2>
+<p>SMTP перемещает почту: из почтового приложения на сервер провайдера и с этого сервера на сервер получателя. Это диалог коротких текстовых команд, на каждую сервер отвечает трёхзначным кодом. Чтение почты — другая задача, её решают IMAP и POP3.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Безопасное подключение — порт 465, TLS с самого начала</li><li>Приветствие и вход — EHLO, затем AUTH</li><li>Отправка письма — сначала «конверт», потом содержимое</li><li>Найти сервер Боба — поиск MX-записи в DNS</li><li>Сервер — серверу — порт 25 с STARTTLS</li><li>Доставка — та же процедура ещё раз</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Конверт (envelope)</strong> — Адреса отправителя и получателя (MAIL FROM, RCPT TO).</li><li><strong>EHLO</strong> — Приветствие клиента.</li><li><strong>DATA</strong> — Команда передачи текста письма.</li><li><strong>MX-запись</strong> — DNS-запись почтового сервера домена.</li><li><strong>STARTTLS</strong> — Переход незашифрованного соединения на TLS.</li><li><strong>Код ответа</strong> — Трёхзначное число: 250 — успех.</li></ul>
+</template>
+<template id="t-POP3">
+<h1>POP3</h1>
+<p class="full">Post Office Protocol, версия 3</p>
+<h2>Суть</h2>
+<p>POP3 позволяет почтовому приложению скачивать письма из ящика на сервере. Он задуман для одного устройства, которое забирает почту и удаляет её с сервера. Команды — короткие слова, каждый ответ начинается с +OK или -ERR.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Безопасное подключение — порт 995, TLS с самого начала</li><li>Вход — USER, затем PASS</li><li>Проверка ящика — STAT и LIST</li><li>Скачивание — RETR 1</li><li>Удаление и выход — удаляется только при QUIT</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>RETR</strong> — Команда скачивания письма.</li><li><strong>DELE</strong> — Пометка письма на удаление.</li><li><strong>+OK / -ERR</strong> — Успешный и ошибочный ответ.</li><li><strong>Модель «скачать и удалить»</strong> — Письма хранятся на устройстве, а не на сервере.</li></ul>
+</template>
+<template id="t-IMAP">
+<h1>IMAP</h1>
+<p class="full">Internet Message Access Protocol</p>
+<h2>Суть</h2>
+<p>IMAP позволяет приложениям работать с ящиком, который остаётся на сервере. Папки, отметки «прочитано» и «важное», удаления хранятся там же, поэтому телефон, ноутбук и веб-почта видят один и тот же ящик. Сервер может сам сообщить приложению о новом письме.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Безопасное подключение — порт 993, TLS с самого начала</li><li>Вход — команды несут метки (теги)</li><li>Открыть «Входящие» — SELECT папки</li><li>Прочитать письмо — FETCH и флаг \Seen</li><li>Ждать новую почту — IDLE: сервер сам присылает</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Тег команды</strong> — Метка, связывающая команду и ответ.</li><li><strong>SELECT</strong> — Выбор папки.</li><li><strong>FETCH</strong> — Получение письма или его частей.</li><li><strong>Флаги</strong> — Отметки письма: \Seen, \Flagged, \Deleted.</li><li><strong>IDLE</strong> — Режим ожидания с мгновенными уведомлениями.</li></ul>
+</template>
+<template id="t-FTP">
+<h1>FTP</h1>
+<p class="full">File Transfer Protocol</p>
+<h2>Суть</h2>
+<p>FTP передаёт файлы между клиентом и сервером. Необычно то, что он использует два TCP-соединения: одно для команд и ответов, а для каждого файла или списка — новое. Протокол родом из начала 1970-х и передаёт всё, включая пароли, открытым текстом.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Управляющее соединение — порт 21, открытый текст</li><li>Вход — USER и PASS, видны всем</li><li>Пассивный режим — сервер называет порт для данных</li><li>Соединение данных — второе TCP-соединение</li><li>Файл приходит — закрытие соединения означает конец</li><li>Выход — закрытие управляющего соединения</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Управляющее соединение</strong> — Канал для команд (порт 21).</li><li><strong>Соединение данных</strong> — Отдельный канал для файла.</li><li><strong>Пассивный режим (PASV)</strong> — Сервер открывает порт, клиент подключается.</li><li><strong>SFTP</strong> — Передача файлов через SSH.</li><li><strong>FTPS</strong> — FTP, защищённый TLS.</li></ul>
+</template>
+<template id="t-SMB">
+<h1>SMB</h1>
+<p class="full">Server Message Block (SMB 3)</p>
+<h2>Суть</h2>
+<p>SMB — способ, которым Windows делится файлами и принтерами: \\server\share в проводнике, подключённый сетевой диск, домашний NAS. macOS и Linux тоже его понимают. Через одно TCP-соединение на порт 445 клиент согласует версию, входит, подключается к общей папке, затем открывает, читает, пишет и закрывает файлы нумерованными запросами.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Порт 445 — TCP-соединение с NAS</li><li>Negotiate — согласование версии</li><li>NTLM-вызов — NAS присылает случайное число</li><li>NTLM-ответ — доказательство, а не пароль</li><li>Подключение к папке — \\nas\Documents</li><li>Открыть файл — CREATE</li><li>Прочитать — весь файл одним запросом</li><li>Закрыть файл — и не открывать 445 в интернет</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Общая папка (share)</strong> — Папка, доступная по сети.</li><li><strong>NAS</strong> — Сетевое хранилище.</li><li><strong>NTLM</strong> — Вход по схеме «вызов — ответ».</li><li><strong>Kerberos</strong> — Вход через билеты от доменного сервера.</li><li><strong>Подпись SMB</strong> — Защита сообщений от подмены.</li></ul>
+</template>
+<template id="t-SSH">
+<h1>SSH</h1>
+<p class="full">Secure Shell</p>
+<h2>Суть</h2>
+<p>SSH даёт зашифрованное проверенное соединение с другим компьютером: выполнять на нём команды, копировать файлы (SFTP, scp) или пробрасывать другие соединения. Сервер доказывает свою подлинность ключом хоста, пользователь — парой ключей или паролем.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Приветствие — версии открытым текстом</li><li>Согласование алгоритмов — списки KEXINIT, побеждает первое совпадение</li><li>Обмен ключами — общие ключи и проверка ключа хоста</li><li>Вход по ключу — подпись вместо передачи секрета</li><li>Открыть сеанс — каналы внутри одного соединения</li><li>Ввод команды — каждая клавиша — отдельный пакет</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Ключ хоста</strong> — Ключ, которым сервер подтверждает подлинность.</li><li><strong>known_hosts</strong> — Файл с запомненными ключами серверов.</li><li><strong>Пара ключей</strong> — Закрытый (у пользователя) и открытый (на сервере) ключ.</li><li><strong>Канал (channel)</strong> — Логический поток внутри SSH-соединения.</li><li><strong>Проброс портов</strong> — Передача других соединений через SSH (ssh -L, -D).</li></ul>
+</template>
+<template id="t-WebRTC">
+<h1>WebRTC</h1>
+<p class="full">Web Real-Time Communication</p>
+<h2>Суть</h2>
+<p>WebRTC позволяет двум браузерам созваниваться: звук, видео и данные идут напрямую между ними, а не через сервер. Сервер только знакомит их: они обмениваются описаниями (сигнализация), находят путь через домашние роутеры с помощью ICE и STUN, шифруются DTLS и передают медиа по UDP как SRTP.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Подключиться к звонку — через сигнальный сервер</li><li>Публичный адрес? — спросить STUN-сервер</li><li>Предложение (offer) — SDP-описание через сервер</li><li>Ответ (answer) — браузер собеседника отвечает</li><li>Пробиться — проверки напрямую друг к другу (ICE)</li><li>DTLS-рукопожатие — ключи для медиа</li><li>Медиа идут — звук и видео напрямую</li><li>Точка — точка, а если не получилось — через TURN</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Сигнализация</strong> — Обмен описаниями через сервер перед звонком.</li><li><strong>SDP</strong> — Текстовое описание медиа: кодеки, адреса.</li><li><strong>ICE</strong> — Поиск рабочего пути между участниками.</li><li><strong>STUN</strong> — Сервер, сообщающий устройству его публичный адрес.</li><li><strong>TURN</strong> — Сервер-ретранслятор, если прямой путь невозможен.</li><li><strong>DTLS</strong> — TLS поверх UDP.</li><li><strong>SRTP</strong> — Зашифрованный RTP для медиа.</li></ul>
+</template>
+<template id="t-SIP">
+<h1>SIP</h1>
+<p class="full">Session Initiation Protocol</p>
+<h2>Суть</h2>
+<p>SIP устанавливает телефонные звонки через интернет: офисные IP-телефоны, приложения-звонилки и провайдеры за ними. Телефон регистрируется на SIP-сервере провайдера. Чтобы позвонить, он отправляет INVITE; другой телефон звонит и отвечает, стороны договариваются о передаче голоса, который затем идёт как RTP. Сообщения — простой текст, похожий на HTTP.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Регистрация — телефон сообщает серверу, где он</li><li>Позвонить Бобу — INVITE через сервер</li><li>Звонит — ответ 180 Ringing идёт обратно</li><li>Ответили — 200 OK, затем ACK</li><li>Разговор — голос идёт как RTP</li><li>Положить трубку — BYE и 200 OK</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>REGISTER</strong> — Регистрация телефона на сервере.</li><li><strong>INVITE</strong> — Приглашение к звонку.</li><li><strong>180 Ringing / 200 OK</strong> — Ответы «звонит» и «ответили».</li><li><strong>RTP</strong> — Протокол передачи голоса и видео в реальном времени.</li><li><strong>Кодек</strong> — Способ сжатия звука/видео (G.711, H.264).</li><li><strong>VoIP</strong> — Голосовая связь по IP.</li></ul>
+</template>
+<template id="t-RTSP">
+<h1>RTSP</h1>
+<p class="full">Real Time Streaming Protocol</p>
+<h2>Суть</h2>
+<p>RTSP — способ, которым плееры, видеорегистраторы и приложения безопасности получают живое видео с IP-камер. Он работает как пульт: плеер спрашивает, что умеет камера, настраивает поток, говорит PLAY, а потом TEARDOWN — текстовыми сообщениями, похожими на HTTP. Само видео идёт не в RTSP, а отдельно, как RTP по UDP.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Что ты умеешь? — OPTIONS по TCP</li><li>Описать поток — SDP сообщает, какое видео</li><li>Настройка — согласование портов (SETUP)</li><li>Воспроизведение — кнопка PLAY</li><li>Видео приходит — ключевой кадр в RTP-пакетах</li><li>Стоп — TEARDOWN завершает сеанс</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>DESCRIBE</strong> — Запрос описания потока.</li><li><strong>SETUP / PLAY / TEARDOWN</strong> — Настроить, начать, завершить поток.</li><li><strong>Ключевой кадр (I-frame)</strong> — Полный кадр, от которого строятся следующие.</li><li><strong>H.264</strong> — Распространённый видеокодек.</li><li><strong>IP-камера</strong> — Камера, передающая видео по сети.</li></ul>
+</template>
+<template id="t-RTMP">
+<h1>RTMP</h1>
+<p class="full">Real-Time Messaging Protocol</p>
+<h2>Суть</h2>
+<p>RTMP — способ, которым большинство стримеров отправляют живое видео на платформу: OBS и другие программы передают его на ingest-сервер, который превращает его в потоки для зрителей. Созданный для Flash, протокол пережил Flash как способ загрузки. Всё идёт по одному TCP-соединению: команды, звук и видео, нарезанные на чанки.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Рукопожатие — TCP, затем собственное RTMP</li><li>Подключение — к приложению live на сервере</li><li>Создать поток — createStream возвращает поток 1</li><li>Публикация — ключ трансляции выходит в эфир</li><li>Видео и звук — метаданные, настройки, затем кадры</li><li>Остановить трансляцию — FCUnpublish и deleteStream</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Ingest-сервер</strong> — Сервер платформы, принимающий трансляцию.</li><li><strong>Ключ трансляции (stream key)</strong> — Секрет, определяющий, чей это эфир.</li><li><strong>Чанк</strong> — Кусок сообщения RTMP.</li><li><strong>AMF0</strong> — Формат кодирования команд.</li><li><strong>OBS</strong> — Популярная программа для стриминга.</li></ul>
+</template>
+<template id="t-TLS">
+<h1>TLS/SSL</h1>
+<p class="full">Transport Layer Security</p>
+<h2>Суть</h2>
+<p>TLS создаёт защищённый канал поверх TCP. Он доказывает подлинность сервера сертификатом, согласует свежие ключи, затем шифрует и проверяет всё передаваемое. Внутри TLS работают HTTPS, защищённая почта и многие другие протоколы. SSL — название его предшественника.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Client Hello — всё, что умеет браузер</li><li>Server Hello — выбор сделан, ключи вычислены</li><li>Сертификат — кто такой сервер, с доказательством</li><li>Finished — один круговой обмен, затем данные</li><li>Зашифрованные данные — записи, теги и билеты</li><li>Закрытие — close_notify, затем TCP</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Client Hello / Server Hello</strong> — Первые сообщения рукопожатия.</li><li><strong>Сертификат</strong> — Связывает открытый ключ с доменом; подписан CA.</li><li><strong>Цепочка доверия</strong> — Сертификат → промежуточный CA → корневой CA.</li><li><strong>Обмен ключами (ECDHE)</strong> — Получение общего секрета без его передачи.</li><li><strong>Симметричное шифрование</strong> — Шифрование данных общим ключом (AES, ChaCha20).</li><li><strong>SNI</strong> — Имя сайта в Client Hello.</li><li><strong>Сессионный билет</strong> — Позволяет быстро возобновить соединение.</li></ul>
+</template>
+<template id="t-DNS_over_HTTPS">
+<h1>DNS over HTTPS</h1>
+<p class="full">DNS-запросы внутри HTTPS</p>
+<h2>Суть</h2>
+<p>Обычный DNS передаётся открыто: любой в той же Wi-Fi сети и провайдер видят каждое имя, которое вы ищете, и даже могут подменить ответ. DNS over HTTPS (DoH) отправляет те же DNS-сообщения внутри зашифрованного HTTPS-соединения к резолверу, и в пути они выглядят как обычный веб-трафик.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Обычный DNS — виден всем по пути</li><li>HTTPS-связь — TCP и TLS к dns.google</li><li>Запечатанный вопрос — DNS-сообщение в HTTP-запросе</li><li>Запечатанный ответ — DNS-ответ в HTTP-ответе</li><li>Что остаётся видно — скрыто в пути, но не от резолвера</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>DoH</strong> — DNS поверх HTTPS.</li><li><strong>DoT</strong> — DNS поверх TLS, порт 853.</li><li><strong>Утечка DNS</strong> — Раскрытие посещаемых сайтов через открытые DNS-запросы.</li><li><strong>Подмена DNS</strong> — Ложный ответ с чужим адресом.</li></ul>
+</template>
+<template id="t-DNSSEC">
+<h1>DNSSEC</h1>
+<p class="full">DNS Security Extensions</p>
+<h2>Суть</h2>
+<p>Обычные DNS-ответы можно подделать: кто ответил первым или стоит посередине, может прислать ложный адрес. DNSSEC позволяет резолверу проверить, что ответ действительно от владельца домена. Каждый набор записей подписан; ключ каждой зоны заверен родительской зоной — вплоть до корня, чей ключ встроен в резолверы. DNSSEC доказывает подлинность, но не скрывает запросы.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Вопрос как обычно — запрос ноутбука не меняется</li><li>Подписанный ответ — RRSIG вместе с A-записью</li><li>Ключи зоны — записи DNSKEY, тоже подписаны</li><li>Заверено .com — DS-запись родителя</li><li>До корня — там цепочка заканчивается</li><li>Проверенный ответ — с флагом AD</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>RRSIG</strong> — Подпись набора DNS-записей.</li><li><strong>DNSKEY</strong> — Открытый ключ зоны.</li><li><strong>DS</strong> — Отпечаток ключа дочерней зоны у родителя.</li><li><strong>Якорь доверия</strong> — Заранее известный ключ корневой зоны.</li><li><strong>Флаг AD</strong> — Отметка «ответ проверен».</li><li><strong>Цепочка доверия</strong> — Последовательность подписей от корня до домена.</li></ul>
+</template>
+<template id="t-WPA3">
+<h1>WPA3</h1>
+<p class="full">Wi-Fi Protected Access 3</p>
+<h2>Суть</h2>
+<p>WPA3 — актуальный стандарт защиты Wi-Fi. В режиме Personal остаётся общий пароль, но меняется способ его проверки: SAE — обмен, который нельзя атаковать перебором по записанному трафику — даёт каждому подключению свежий ключ. Также обязательны защищённые служебные кадры.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Сеть WPA3 — маяк требует SAE</li><li>SAE Commit — каждая сторона «фиксирует» пароль</li><li>SAE Confirm — доказательство без пароля</li><li>Подключение и рукопожатие — далее как в WPA2</li><li>Почему безопаснее — поддельные отключения больше не работают</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>SAE</strong> — Безопасный обмен на основе пароля (Dragonfly).</li><li><strong>Атака перебором офлайн</strong> — Подбор пароля по записанному рукопожатию; WPA3 её исключает.</li><li><strong>PMF</strong> — Защищённые служебные кадры.</li><li><strong>Атака деаутентификации</strong> — Поддельное отключение клиента; PMF её блокирует.</li><li><strong>Forward secrecy</strong> — Старый трафик нельзя расшифровать, даже узнав пароль позже.</li></ul>
+</template>
+<template id="t-RADIUS_802.1X">
+<h1>RADIUS / 802.1X</h1>
+<p class="full">RADIUS и 802.1X (корпоративный Wi-Fi)</p>
+<h2>Суть</h2>
+<p>Дома все используют один пароль Wi-Fi. Офисы, университеты и eduroam используют WPA2/WPA3-Enterprise: каждый человек или устройство входит со своей учётной записью или сертификатом, которые проверяет RADIUS-сервер. Точка доступа паролей не знает — она передаёт вход (серию EAP-сообщений) между ноутбуком и сервером и пускает ноутбук, только когда сервер скажет «да».</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Кто вы? — точка доступа запрашивает идентификатор</li><li>Спросить RADIUS — вход уходит на сервер</li><li>TLS внутри EAP — сервер доказывает, кто он</li><li>Доказательство ноутбука — его собственный сертификат</li><li>Рукопожатие завершено — больше нечего отправлять</li><li>Access-Accept — и ключ для точки доступа</li><li>4-стороннее рукопожатие — как дома, но из другого ключа</li><li>Почему Enterprise — одна учётная запись на человека</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>802.1X</strong> — Стандарт контроля доступа к сети по портам.</li><li><strong>EAP</strong> — Расширяемый протокол аутентификации.</li><li><strong>EAP-TLS</strong> — Вход по сертификатам.</li><li><strong>RADIUS-сервер</strong> — Сервер, проверяющий учётные данные.</li><li><strong>Access-Accept / Access-Reject</strong> — Решение сервера: пустить или нет.</li><li><strong>eduroam</strong> — Международная Wi-Fi сеть университетов.</li></ul>
+</template>
+<template id="t-HTTP_Proxy">
+<h1>HTTP-прокси</h1>
+<p class="full">Прямой прокси и CONNECT для HTTPS</p>
+<h2>Суть</h2>
+<p>Прямой прокси загружает страницы за вас. Компании и школы используют его, чтобы фильтровать сайты, хранить копии популярных страниц и журналировать трафик; сайты видят прокси, а не вас. Обычный HTTP проходит через него открыто. Для HTTPS браузер просит у прокси туннель (CONNECT), и зашифрованное соединение идёт через него непрочитанным.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Настройки прокси — браузер отправляет всё туда</li><li>К прокси — TCP на порт 8080</li><li>Полный URL — GET http://www.example.com/</li><li>Прокси загружает — своё соединение с сервером</li><li>Страница передана — клиенту</li><li>HTTPS: CONNECT — CONNECT www.example.com:443</li><li>В туннеле — прокси копирует, не читая</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Прямой (forward) прокси</strong> — Посредник на стороне клиента.</li><li><strong>CONNECT</strong> — HTTP-метод создания туннеля.</li><li><strong>Туннель</strong> — Канал, через который данные идут без изменения.</li><li><strong>Кэширование</strong> — Хранение копий страниц.</li><li><strong>Фильтрация контента</strong> — Блокировка нежелательных сайтов.</li></ul>
+</template>
+<template id="t-SOCKS5">
+<h1>SOCKS5</h1>
+<p class="full">Socket Secure, версия 5</p>
+<h2>Суть</h2>
+<p>SOCKS — универсальный прокси. Если HTTP-прокси понимает веб-запросы, то SOCKS просто открывает соединение от вашего имени и копирует байты, каким бы ни был протокол: веб, почта, игры, SSH. Приложения используют его, чтобы попасть в сеть через один шлюз или скрыть свой адрес; ssh -D и Tor предоставляют SOCKS-прокси.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>К прокси — TCP на порт 1080</li><li>Приветствие — версия 5 и способ входа</li><li>Куда? — подключиться к www.example.com:443</li><li>В туннеле — копирование в обе стороны, без чтения</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>SOCKS-прокси</strong> — Прокси, не зависящий от протокола приложения.</li><li><strong>ssh -D</strong> — Запуск SOCKS-прокси через SSH.</li><li><strong>Tor</strong> — Анонимная сеть, предоставляющая SOCKS-интерфейс.</li><li><strong>Шлюз</strong> — Точка, через которую приложения выходят в сеть.</li></ul>
+</template>
+<template id="t-Reverse_Proxy">
+<h1>Обратный прокси</h1>
+<p class="full">Обратный прокси и TLS (SSL) offloading</p>
+<h2>Суть</h2>
+<p>Обратный прокси стоит перед серверами сайта: посетители подключаются к нему, а он передаёт запросы серверу приложения. Он может распределять нагрузку, хранить копии страниц и отражать атаки. Часто он же выполняет работу TLS — расшифровывает HTTPS на входе, и серверы за ним общаются обычным HTTP. Это и есть SSL (TLS) offloading.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Парадная дверь — сертификат хранится у прокси</li><li>TLS заканчивается здесь — прокси выполняет работу TLS</li><li>Открытым текстом — передано серверу приложения</li><li>Приложение отвечает — тоже обычным HTTP</li><li>Снова зашифровано — посетитель получает обычный HTTPS-ответ</li><li>Три варианта — offload, повторное шифрование или сквозная передача</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Обратный (reverse) прокси</strong> — Посредник на стороне сервера.</li><li><strong>TLS offloading</strong> — Расшифровка HTTPS на прокси.</li><li><strong>Балансировка нагрузки</strong> — Распределение запросов между серверами.</li><li><strong>X-Forwarded-For</strong> — Заголовок с настоящим IP посетителя.</li><li><strong>nginx / HAProxy</strong> — Популярные обратные прокси.</li></ul>
+</template>
+<template id="t-WireGuard">
+<h1>WireGuard</h1>
+<p class="full">Современный VPN</p>
+<h2>Суть</h2>
+<p>VPN передаёт трафик внутри зашифрованного туннеля до VPN-сервера, а тот отправляет его в интернет. В Wi-Fi кафе другие видят только зашифрованные пакеты к VPN-серверу, а сайты — адрес VPN-сервера вместо вашего. WireGuard — современный VPN: мало кода, один фиксированный набор современных алгоритмов и рукопожатие из двух сообщений.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Настройка один раз — ключи, а не пароли</li><li>Рукопожатие — два сообщения, один круговой обмен</li><li>В туннель — пакет внутри пакета</li><li>В интернет — расшифрован и отправлен дальше</li><li>Обратный путь — снова запечатан для ноутбука</li><li>Поддержание — keepalive и новые ключи</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>VPN</strong> — Виртуальная частная сеть — зашифрованный туннель.</li><li><strong>Туннелирование</strong> — Вложение пакета внутрь другого пакета.</li><li><strong>Пир (peer)</strong> — Участник WireGuard-соединения.</li><li><strong>Curve25519</strong> — Алгоритм обмена ключами.</li><li><strong>ChaCha20-Poly1305</strong> — Алгоритм шифрования с проверкой целостности.</li></ul>
+</template>
+<template id="t-IPsec">
+<h1>IPsec</h1>
+<p class="full">IP Security (IKEv2 и ESP)</p>
+<h2>Суть</h2>
+<p>IPsec защищает сами IP-пакеты. IKEv2 выполняет настройку: стороны согласуют алгоритмы, создают ключи и доказывают подлинность сертификатами или другими данными. Затем ESP переносит каждый пакет зашифрованным внутри другого. IPsec связывает офисы и подключает ноутбуки к корпоративным сетям; он встроен в большинство ОС и брандмауэров.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>IKE_SA_INIT — согласовать алгоритмы, обменяться ключами</li><li>NAT на пути — всё переходит на порт 4500</li><li>IKE_AUTH — доказать подлинность, уже зашифрованно</li><li>В туннель — весь пакет зашифрован</li><li>Туда и обратно — через шлюз и домой</li><li>Какой VPN? — IPsec или WireGuard</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>IKEv2</strong> — Протокол установки защищённого соединения и ключей.</li><li><strong>ESP</strong> — Протокол шифрования пакетов IPsec.</li><li><strong>SA (Security Association)</strong> — Набор согласованных параметров защиты.</li><li><strong>NAT-T</strong> — Обход NAT через UDP 4500.</li><li><strong>Site-to-site VPN</strong> — Туннель между офисами.</li></ul>
+</template>
+<template id="t-Captive_Portal">
+<h1>Captive Portal</h1>
+<p class="full">Страницы входа в Wi-Fi</p>
+<h2>Суть</h2>
+<p>Отели, кафе, аэропорты и поезда часто ставят страницу входа перед своим Wi-Fi. Пока вы не примете условия (или не заплатите), роутер ничего не пропускает в интернет. Он перехватывает первый обычный HTTP-запрос устройства и отвечает перенаправлением на свою страницу; устройство замечает это, потому что знакомая ему тестовая страница возвращается неправильно.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Подключено, но офлайн — адрес есть, выхода нет</li><li>Проверка интернета — Windows запрашивает тестовую страницу</li><li>Перенаправление — неправильный ответ выдаёт портал</li><li>Страница входа — отдаётся самим роутером</li><li>Принять условия — роутер выпускает ноутбук</li><li>Онлайн — та же проверка, теперь настоящая</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>Captive portal</strong> — Страница входа, перехватывающая доступ в сеть.</li><li><strong>Перенаправление (302)</strong> — HTTP-ответ, отправляющий на другой адрес.</li><li><strong>Проверка подключения</strong> — Запрос ОС к известной тестовой странице.</li><li><strong>Фильтрация по MAC</strong> — Пропуск устройств по их MAC-адресам.</li></ul>
+</template>
+<template id="t-Modbus">
+<h1>Modbus</h1>
+<p class="full">Modbus/TCP для промышленного управления</p>
+<h2>Суть</h2>
+<p>Modbus — один из старейших и самых распространённых протоколов промышленного управления (OT, операционные технологии): на нём говорят ПЛК, датчики, приводы и счётчики на заводах, водоканалах и в зданиях. Клиент читает и записывает нумерованные регистры и катушки (coils) устройства. Modbus/TCP переносит те же короткие сообщения через TCP-порт 502 — без входа и без шифрования.</p>
+<h2>Как работает (по шагам)</h2>
+<ol><li>Порт 502 — TCP-соединение с ПЛК</li><li>Чтение регистров — функция 3: четыре числа</li><li>Запись уставки — функция 6: один регистр</li><li>Запуск насоса — функция 5: катушка</li><li>Исключение — нет такого регистра</li><li>Нет защиты — любой, кто может подключиться</li></ol>
+<h2>Основные термины</h2>
+<ul><li><strong>OT</strong> — Операционные технологии — управление физическим оборудованием.</li><li><strong>ПЛК (PLC)</strong> — Программируемый логический контроллер.</li><li><strong>Регистр</strong> — 16-битная ячейка данных устройства.</li><li><strong>Катушка (coil)</strong> — Однобитный выход «вкл/выкл».</li><li><strong>Код функции</strong> — Номер операции: 3 — чтение, 6 — запись регистра, 5 — запись катушки.</li><li><strong>Уставка</strong> — Заданное значение параметра (например, температуры).</li></ul>
+</template>
+
+<script>
+const DATA = {"s":[{"id":"00","title":"Основы","d":"Базовые понятия, без которых не понять остальные разделы: модель OSI, адреса, порты, пакеты."},{"id":"01","title":"Канальный уровень (L2)","d":"Как данные передаются внутри одной локальной сети: по кабелю, по радио, через провайдера."},{"id":"02","title":"Сетевой уровень (L3)","d":"Адресация устройств и доставка пакетов из сети в сеть."},{"id":"03","title":"Транспортный уровень (L4)","d":"Как данные доставляются между программами: надёжно (TCP), быстро (UDP) или и то и другое (QUIC)."},{"id":"04","title":"Сетевые сервисы","d":"Служебные протоколы, которые незаметно делают сеть удобной: имена, автоматические настройки, точное время."},{"id":"05","title":"Веб","d":"Протоколы, на которых работают сайты и веб-приложения."},{"id":"06","title":"Электронная почта","d":"Отправка почты (SMTP) и её получение (POP3, IMAP)."},{"id":"07","title":"Файлы и удалённый доступ","d":"Передача файлов и управление удалёнными компьютерами."},{"id":"08","title":"Голос и видео","d":"Звонки, видеосвязь, камеры и прямые трансляции."},{"id":"09","title":"Безопасность","d":"Шифрование, проверка подлинности и защита от подмены."},{"id":"10","title":"Прокси и VPN","d":"Посредники между пользователем и интернетом: прокси, туннели, страницы входа в Wi-Fi."},{"id":"11","title":"Промышленные сети (OT)","d":"Протоколы управления оборудованием на заводах и в инфраструктуре."}],"n":[{"id":"Модель_OSI","s":"00","name":"Модель OSI","full":"","f":[],"r":[],"t":[["Уровень (layer)","часть сетевой работы со своей задачей и своими протоколами."],["Инкапсуляция","вложение данных верхнего уровня в «конверт» нижнего."],["Заголовок (header)","служебная информация, которую уровень добавляет к данным."],["Стек протоколов","набор протоколов разных уровней, работающих вместе."]]},{"id":"Адреса_и_порты","s":"00","name":"Адреса и порты","full":"","f":[],"r":[],"t":[["NAT","замена частных адресов на публичный адрес маршрутизатора."],["Шлюз (gateway)","маршрутизатор, через который устройство выходит за пределы своей сети."],["Маска подсети","показывает, какие адреса находятся в той же локальной сети."]]},{"id":"Пакеты_и_обмен_данными","s":"00","name":"Пакеты и обмен данными","full":"","f":[],"r":[],"t":[["Пакет","единица данных сетевого уровня с адресами отправителя и получателя."],["Рукопожатие (handshake)","обмен служебными сообщениями перед передачей данных (TCP, TLS, Wi-Fi)."],["RTT (время кругового пути)","время, за которое запрос доходит и возвращается ответ."],["Широковещание (broadcast)","сообщение всем устройствам локальной сети."],["Групповая рассылка (multicast)","сообщение группе подписанных устройств."],["RFC","открытый документ-стандарт интернета; в каждой заметке указан RFC протокола."]]},{"id":"Открытие_сайта_по_шагам","s":"00","name":"Что происходит, когда открываешь сайт","full":"","f":[],"r":[],"t":[]},{"id":"Устройства_сети","s":"00","name":"Устройства сети","full":"","f":[],"r":[],"t":[["Маршрутизатор","устройство, пересылающее пакеты между сетями (уровень 3)."],["Коммутатор","устройство, пересылающее кадры внутри сети (уровень 2)."],["Резолвер","сервер, выполняющий DNS-поиск по просьбе клиента."],["AS (автономная система)","сеть одной организации со своим номером."]]},{"id":"Глоссарий","s":"00","name":"Глоссарий","full":"","f":[],"r":[],"t":[]},{"id":"Карта_связей","s":"00","name":"Карта связей между протоколами","full":"","f":[],"r":[],"t":[]},{"id":"Ethernet","s":"01","name":"Ethernet","full":"Ethernet и коммутаторы","f":[["Уровень","Канальный (2)"],["Адрес","48-битный MAC"],["Заголовок","14 байт + 4 байта FCS"],["Размер кадра","64–1518 байт"],["Скорости","от 10 Мбит/с до 800 Гбит/с"],["Стандарт","IEEE 802.3"]],"r":["IP","Wi-Fi_WPA2","PPPoE","IPv6","IGMP","SMB"],"t":[["MAC-адрес","Уникальный 48-битный адрес сетевой карты."],["Кадр (frame)","Единица данных канального уровня."],["Коммутатор (switch)","Устройство, которое учится, за каким портом какой MAC, и пересылает кадры адресно."],["ARP","Протокол, находящий MAC-адрес по IP-адресу (IPv4)."],["FCS","Контрольная сумма в конце кадра для обнаружения ошибок."],["Широковещательная рассылка","Кадр на адрес FF:FF:FF:FF:FF:FF, получают все устройства сети."]]},{"id":"Wi-Fi_WPA2","s":"01","name":"Wi-Fi (WPA2)","full":"Wi-Fi 802.11 с защитой WPA2","f":[["Уровень","Канальный (2)"],["Стандарт","IEEE 802.11"],["Защита","WPA2: CCMP (AES)"],["Подключение","Probe, аутентификация, ассоциация"],["Ключи","Из 4-стороннего рукопожатия"],["Описан в","IEEE 802.11-2020"]],"r":["WPA3","RADIUS_802.1X","Ethernet","Captive_Portal","DHCP"],"t":[["SSID","Имя беспроводной сети."],["Маяк (beacon)","Кадр, которым точка доступа объявляет о своей сети."],["Ассоциация","Регистрация устройства на точке доступа."],["4-стороннее рукопожатие","Обмен 4 сообщениями для получения ключей из пароля."],["Nonce","Случайное одноразовое число для свежести ключей."],["CCMP / AES","Алгоритм шифрования кадров в WPA2."],["Точка доступа (AP)","Устройство, создающее Wi-Fi сеть."]]},{"id":"PPPoE","s":"01","name":"PPPoE","full":"Point-to-Point Protocol over Ethernet","f":[["Уровень","Канальный (2)"],["Обнаружение","PADI, PADO, PADR, PADS"],["Вход","CHAP или PAP"],["Адрес","Через IPCP"],["Накладные расходы","8 байт (MTU 1492)"],["Описан в","RFC 2516, RFC 1661"]],"r":["Ethernet","IP","DHCP"],"t":[["PPP","Протокол связи «точка — точка» с входом и настройкой адреса."],["PADI/PADO/PADR/PADS","Четыре сообщения фазы обнаружения PPPoE."],["LCP","Протокол настройки параметров канала PPP."],["CHAP","Вход по схеме «вызов — ответ» без передачи пароля."],["IPCP","Протокол выдачи IP-адреса в PPP."],["MTU","Максимальный размер пакета; у PPPoE — 1492 байта."]]},{"id":"IP","s":"02","name":"IP","full":"Internet Protocol","f":[["Уровень","Сетевой (3)"],["Адрес","32 бита (IPv4), 128 (IPv6)"],["Заголовок","20–60 байт (IPv4)"],["TTL","Уменьшается на 1 на каждом маршрутизаторе"],["Доставка","Best effort"],["Описан в","RFC 791, RFC 8200 (IPv6)"]],"r":["TCP","UDP","ICMP","IPv6","Ethernet","BGP","PPPoE","IGMP","DHCP","WireGuard","IPsec","Modbus"],"t":[["IP-адрес","Числовой адрес устройства в сети."],["Подсеть / маска","Диапазон адресов одной локальной сети."],["TTL","«Время жизни» пакета: число переходов, после которых пакет уничтожается."],["Маршрутизация","Выбор следующего перехода по адресу назначения."],["NAT","Замена частного адреса публичным на роутере."],["Best effort","Доставка без гарантий."]]},{"id":"IPv6","s":"02","name":"IPv6","full":"IPv6: SLAAC и обнаружение соседей","f":[["Уровень","Сетевой (3)"],["Адрес","128 бит"],["Автонастройка","SLAAC, без сервера"],["Вместо ARP","Neighbour Discovery"],["DHCPv6","Необязателен"],["Описан в","RFC 8200, 4861, 4862"]],"r":["IP","ICMP","DHCP","Ethernet"],"t":[["SLAAC","Автоматическая настройка адреса без сервера."],["Link-local адрес","Адрес fe80::…, работающий только в своей сети."],["Префикс","Первая часть адреса, общая для сети."],["Router Solicitation / Advertisement","Запрос маршрутизатора и его объявление."],["Neighbour Discovery","Механизм ICMPv6 для поиска соседей и их MAC."],["ICMPv6","Служебные сообщения для IPv6."]]},{"id":"ICMP","s":"02","name":"ICMP","full":"Internet Control Message Protocol","f":[["Уровень","Сетевой (3)"],["Передаётся в","IP (протокол 1)"],["Сообщения","Тип и код"],["Утилиты","ping, tracert / traceroute"],["Часто","Фильтруется брандмауэрами"],["Описан в","RFC 792 (IPv6: RFC 4443)"]],"r":["IP","IPv6","UDP"],"t":[["ping","Утилита проверки доступности: Echo Request / Echo Reply."],["traceroute / tracert","Утилита, показывающая путь пакета через увеличение TTL."],["Time Exceeded","Сообщение «время жизни истекло»."],["Destination Unreachable","Сообщение «адресат недоступен»."],["Тип и код","Поля, определяющие вид ICMP-сообщения."]]},{"id":"IGMP","s":"02","name":"IGMP","full":"Internet Group Management Protocol","f":[["Уровень","Сетевой (3)"],["Передаётся в","IP (протокол 2)"],["Группы","224.0.0.0 – 239.255.255.255"],["Сообщения","Report, Query, Leave"],["Версия","IGMPv2"],["Описан в","RFC 2236 (v3: RFC 3376)"]],"r":["IP","UDP","Ethernet"],"t":[["Multicast","Доставка одного потока группе получателей."],["Групповой адрес","IP-адрес из диапазона 224.0.0.0/4."],["Membership Report","Сообщение «хочу получать группу»."],["IGMP snooping","Подслушивание IGMP коммутатором для адресной рассылки."],["IPTV","Телевидение по IP-сети."]]},{"id":"BGP","s":"02","name":"BGP","full":"Border Gateway Protocol","f":[["Уровень","Прикладной (7), поверх TCP"],["Порт","TCP 179"],["Между","Сетями (AS)"],["Таблица","Около миллиона маршрутов IPv4"],["Выбор пути","Политика, затем кратчайший"],["Описан в","RFC 4271"]],"r":["IP","TCP"],"t":[["AS (автономная система)","Сеть одной организации с единой политикой маршрутизации."],["ASN","Номер автономной системы."],["Пиринг","Сеанс BGP между двумя сетями."],["AS_PATH","Список сетей, через которые прошло объявление."],["UPDATE / Withdraw","Объявление и отзыв маршрутов."],["Угон маршрута (hijack)","Ложное объявление чужих адресов."]]},{"id":"TCP","s":"03","name":"TCP","full":"Transmission Control Protocol","f":[["Уровень","Транспортный (4)"],["Соединение","Тройное рукопожатие"],["Надёжность","Порядковые номера + ACK"],["Восстановление","Повторная передача"],["Заголовок","20–60 байт"],["Описан в","RFC 9293"]],"r":["IP","UDP","QUIC_HTTP3","HTTP","TLS","BGP","HTTPS","WebSocket","SMTP","POP3","IMAP","FTP","SMB","SSH","RTSP","RTMP","SOCKS5","Modbus"],"t":[["Тройное рукопожатие","SYN → SYN-ACK → ACK — установка соединения."],["Порядковый номер (Seq)","Номер первого байта сегмента."],["ACK","Подтверждение полученных данных."],["SACK","Выборочное подтверждение — какие куски уже получены."],["Повторная передача","Отправка потерянных данных заново."],["Управление перегрузкой","Регулировка скорости отправки."],["FIN","Флаг завершения соединения."]]},{"id":"UDP","s":"03","name":"UDP","full":"User Datagram Protocol","f":[["Уровень","Транспортный (4)"],["Соединение","Нет"],["Надёжность","Нет (ни ACK, ни повторов)"],["Порядок","Не гарантирован"],["Заголовок","8 байт"],["Описан в","RFC 768"]],"r":["TCP","QUIC_HTTP3","DNS","WebRTC","SIP","NTP","DHCP","IP","ICMP","IGMP","RTSP","RADIUS_802.1X","SOCKS5","WireGuard","IPsec"],"t":[["Датаграмма","Самостоятельный пакет UDP."],["Без соединения","Данные отправляются без предварительной установки связи."],["Джиттер","Неравномерность задержки пакетов."],["Потеря пакетов","Пакеты, не дошедшие до получателя; UDP их не повторяет."]]},{"id":"QUIC_HTTP3","s":"03","name":"QUIC / HTTP/3","full":"HTTP/3 поверх QUIC","f":[["Уровень","Транспортный (4)"],["Работает поверх","UDP, порт 443"],["Шифрование","TLS 1.3, всегда"],["Рукопожатие","1 RTT (0 при повторном визите)"],["Потоки","Много, независимые"],["Описан в","RFC 9000, RFC 9114"]],"r":["UDP","TCP","TLS","HTTP","HTTPS"],"t":[["QUIC","Транспорт поверх UDP со встроенным шифрованием."],["HTTP/3","Версия HTTP, работающая поверх QUIC."],["Поток (stream)","Независимый канал внутри одного соединения."],["0-RTT","Отправка данных сразу при повторном подключении."],["Connection ID","Идентификатор соединения, позволяющий сменить сеть без разрыва."],["Блокировка начала очереди","Проблема TCP, когда одна потеря задерживает всё; QUIC её устраняет."]]},{"id":"DNS","s":"04","name":"DNS","full":"Domain Name System","f":[["Уровень","Прикладной (7)"],["Порт","53, UDP (TCP для больших)"],["Превращает","Имена в IP-адреса"],["Иерархия","Корень → TLD → авторитетный"],["Кэширование","На время TTL записи"],["Описан в","RFC 1034, RFC 1035"]],"r":["UDP","DNS_over_HTTPS","DNSSEC","HTTP","SMTP","DHCP","HTTPS","Captive_Portal"],"t":[["Доменное имя","Человекочитаемое имя узла."],["Резолвер","Сервер, выполняющий поиск за клиента (например, 8.8.8.8)."],["Корневой сервер","Вершина иерархии DNS."],["TLD","Домен верхнего уровня: .com, .ru."],["Авторитетный сервер","Сервер, хранящий записи конкретного домена."],["Запись A / AAAA","Сопоставление имени с IPv4 / IPv6 адресом."],["Запись MX","Почтовый сервер домена."],["TTL записи","Сколько секунд ответ можно хранить в кэше."]]},{"id":"DHCP","s":"04","name":"DHCP","full":"Dynamic Host Configuration Protocol","f":[["Уровень","Прикладной (7)"],["Порты","UDP 67 (сервер), 68 (клиент)"],["Выдаёт","IP, маску, шлюз, DNS"],["Обмен","Discover, Offer, Request, Ack"],["Аренда","Продлевается на половине срока"],["Описан в","RFC 2131, RFC 2132"]],"r":["UDP","IP","DNS","IPv6","Captive_Portal","Wi-Fi_WPA2","PPPoE"],"t":[["DORA","Discover, Offer, Request, Acknowledge — четыре шага получения адреса."],["Аренда (lease)","Срок, на который выдан адрес."],["Шлюз по умолчанию","Маршрутизатор для выхода из сети."],["DHCP-сервер","Обычно встроен в домашний роутер."]]},{"id":"NTP","s":"04","name":"NTP","full":"Network Time Protocol","f":[["Уровень","Прикладной (7)"],["Порт","UDP 123"],["Сообщение","48 байт"],["Метки времени","4: T1–T4"],["Точность","Несколько миллисекунд"],["Описан в","RFC 5905"]],"r":["UDP","TLS"],"t":[["Смещение (offset)","Насколько локальные часы отличаются от точного времени."],["Задержка (delay)","Время прохождения запроса по сети."],["T1–T4","Метки времени отправки/приёма у клиента и сервера."],["Stratum","Уровень удалённости сервера от эталонных часов."]]},{"id":"HTTP","s":"05","name":"HTTP","full":"Hypertext Transfer Protocol","f":[["Уровень","Прикладной (7)"],["Порт","80 (HTTPS: 443)"],["Транспорт","TCP"],["Формат","Текст (заголовки + необязательное тело)"],["Методы","GET, POST, PUT, DELETE, HEAD"],["Описан в","RFC 9110, RFC 9112"]],"r":["TCP","DNS","HTTPS","WebSocket","QUIC_HTTP3","HTTP_Proxy","Reverse_Proxy","SIP","Captive_Portal"],"t":[["Запрос / ответ","Основная единица обмена HTTP."],["Метод","Действие: GET — получить, POST — отправить, PUT — заменить, DELETE — удалить."],["Код состояния","200 OK, 301 перенаправление, 404 не найдено, 500 ошибка сервера."],["Заголовки","Служебные поля: Host, Content-Type и др."],["Тело (body)","Содержимое: HTML, JSON, изображение."],["URL","Адрес ресурса: схема, хост, путь."]]},{"id":"HTTPS","s":"05","name":"HTTPS","full":"HTTP Secure","f":[["Уровень","Прикладной (HTTP поверх TLS)"],["Порт","443"],["Транспорт","TCP"],["Защита","TLS 1.3 (часто 1.2)"],["Доказывает","Подлинность сервера (сертификат)"],["Описан в","RFC 9110, RFC 8446"]],"r":["HTTP","TLS","TCP","DNS","DNS_over_HTTPS","QUIC_HTTP3","HTTP_Proxy","Reverse_Proxy"],"t":[["Сертификат","Документ, подтверждающий, что ключ принадлежит домену."],["Центр сертификации (CA)","Организация, подписывающая сертификаты."],["Замок в браузере","Признак защищённого соединения."],["TLS-запись","Зашифрованный блок данных."]]},{"id":"WebSocket","s":"05","name":"WebSocket","full":"Протокол WebSocket","f":[["Уровень","Прикладной (7)"],["Порты","80 (ws://), 443 (wss://)"],["Начало","HTTP-запрос (Upgrade)"],["Затем","Кадры в обе стороны в любое время"],["Заголовок кадра","2–14 байт"],["Описан в","RFC 6455"]],"r":["HTTP","TCP","TLS","WebRTC"],"t":[["Upgrade","HTTP-заголовок с просьбой сменить протокол."],["101 Switching Protocols","Ответ сервера о переходе на WebSocket."],["Кадр (frame)","Единица сообщения WebSocket."],["ping / pong","Кадры проверки, что соединение живо."],["Полнодуплексная связь","Обе стороны передают одновременно."]]},{"id":"SMTP","s":"06","name":"SMTP","full":"Simple Mail Transfer Protocol","f":[["Уровень","Прикладной (7)"],["Порты","465/587 отправка, 25 пересылка"],["Транспорт","TCP, обычно с TLS"],["Команды","EHLO, MAIL, RCPT, DATA"],["Ответы","2xx ок, 3xx продолжай, 4/5xx ошибка"],["Описан в","RFC 5321, RFC 6409"]],"r":["POP3","IMAP","DNS","TLS","TCP"],"t":[["Конверт (envelope)","Адреса отправителя и получателя (MAIL FROM, RCPT TO)."],["EHLO","Приветствие клиента."],["DATA","Команда передачи текста письма."],["MX-запись","DNS-запись почтового сервера домена."],["STARTTLS","Переход незашифрованного соединения на TLS."],["Код ответа","Трёхзначное число: 250 — успех."]]},{"id":"POP3","s":"06","name":"POP3","full":"Post Office Protocol, версия 3","f":[["Уровень","Прикладной (7)"],["Порты","995 (TLS), 110 (STLS)"],["Транспорт","TCP"],["Модель","Скачать, затем удалить"],["Ответы","+OK или -ERR"],["Описан в","RFC 1939"]],"r":["IMAP","SMTP","TLS","TCP"],"t":[["RETR","Команда скачивания письма."],["DELE","Пометка письма на удаление."],["+OK / -ERR","Успешный и ошибочный ответ."],["Модель «скачать и удалить»","Письма хранятся на устройстве, а не на сервере."]]},{"id":"IMAP","s":"06","name":"IMAP","full":"Internet Message Access Protocol","f":[["Уровень","Прикладной (7)"],["Порты","993 (TLS), 143 (STARTTLS)"],["Транспорт","TCP"],["Модель","Почта остаётся на сервере"],["Синхронизирует","Папки и флаги"],["Описан в","RFC 9051, RFC 3501"]],"r":["POP3","SMTP","TLS","TCP"],"t":[["Тег команды","Метка, связывающая команду и ответ."],["SELECT","Выбор папки."],["FETCH","Получение письма или его частей."],["Флаги","Отметки письма: \\Seen, \\Flagged, \\Deleted."],["IDLE","Режим ожидания с мгновенными уведомлениями."]]},{"id":"FTP","s":"07","name":"FTP","full":"File Transfer Protocol","f":[["Уровень","Прикладной (7)"],["Порты","21 управление, данные — по-разному"],["Соединения","Управляющее + по одному на передачу"],["Шифрование","Нет (открытый текст)"],["Безопаснее","SFTP или FTPS (FTP + TLS)"],["Описан в","RFC 959"]],"r":["TCP","SSH","TLS","SMB"],"t":[["Управляющее соединение","Канал для команд (порт 21)."],["Соединение данных","Отдельный канал для файла."],["Пассивный режим (PASV)","Сервер открывает порт, клиент подключается."],["SFTP","Передача файлов через SSH."],["FTPS","FTP, защищённый TLS."]]},{"id":"SMB","s":"07","name":"SMB","full":"Server Message Block (SMB 3)","f":[["Уровень","Прикладной (7)"],["Порт","TCP 445"],["Версия","SMB 3.1.1"],["Вход","NTLM или Kerberos"],["Защита","Подпись, необязательное шифрование"],["Описан в","MS-SMB2 (Microsoft)"]],"r":["TCP","FTP","Ethernet"],"t":[["Общая папка (share)","Папка, доступная по сети."],["NAS","Сетевое хранилище."],["NTLM","Вход по схеме «вызов — ответ»."],["Kerberos","Вход через билеты от доменного сервера."],["Подпись SMB","Защита сообщений от подмены."]]},{"id":"SSH","s":"07","name":"SSH","full":"Secure Shell","f":[["Уровень","Прикладной (7)"],["Порт","22"],["Транспорт","TCP"],["Сервер доказывает","Ключ хоста (known_hosts)"],["Пользователь доказывает","Пара ключей или пароль"],["Описан в","RFC 4251–4254"]],"r":["TCP","FTP","SOCKS5","WireGuard","TLS"],"t":[["Ключ хоста","Ключ, которым сервер подтверждает подлинность."],["known_hosts","Файл с запомненными ключами серверов."],["Пара ключей","Закрытый (у пользователя) и открытый (на сервере) ключ."],["Канал (channel)","Логический поток внутри SSH-соединения."],["Проброс портов","Передача других соединений через SSH (ssh -L, -D)."]]},{"id":"WebRTC","s":"08","name":"WebRTC","full":"Web Real-Time Communication","f":[["Уровень","Прикладной (7)"],["Медиа","UDP (SRTP)"],["Настройка","SDP, ICE, STUN, DTLS"],["Шифрование","Всегда включено"],["Работает","Во всех основных браузерах"],["Описан в","W3C; RFC 8825 и др."]],"r":["UDP","SIP","WebSocket","TLS"],"t":[["Сигнализация","Обмен описаниями через сервер перед звонком."],["SDP","Текстовое описание медиа: кодеки, адреса."],["ICE","Поиск рабочего пути между участниками."],["STUN","Сервер, сообщающий устройству его публичный адрес."],["TURN","Сервер-ретранслятор, если прямой путь невозможен."],["DTLS","TLS поверх UDP."],["SRTP","Зашифрованный RTP для медиа."]]},{"id":"SIP","s":"08","name":"SIP","full":"Session Initiation Protocol","f":[["Уровень","Прикладной (7)"],["Порт","UDP или TCP 5060"],["Установка звонка","INVITE, 180, 200, ACK"],["Голос","RTP, описанный SDP"],["Кодек","G.711, 64 кбит/с"],["Описан в","RFC 3261"]],"r":["UDP","WebRTC","RTSP","HTTP"],"t":[["REGISTER","Регистрация телефона на сервере."],["INVITE","Приглашение к звонку."],["180 Ringing / 200 OK","Ответы «звонит» и «ответили»."],["RTP","Протокол передачи голоса и видео в реальном времени."],["Кодек","Способ сжатия звука/видео (G.711, H.264)."],["VoIP","Голосовая связь по IP."]]},{"id":"RTSP","s":"08","name":"RTSP","full":"Real Time Streaming Protocol","f":[["Уровень","Прикладной (7)"],["Порт","TCP 554"],["Команды","SETUP, PLAY, TEARDOWN"],["Видео","RTP, описанный SDP"],["Кодек","H.264"],["Описан в","RFC 2326 (2.0: RFC 7826)"]],"r":["SIP","RTMP","UDP","TCP"],"t":[["DESCRIBE","Запрос описания потока."],["SETUP / PLAY / TEARDOWN","Настроить, начать, завершить поток."],["Ключевой кадр (I-frame)","Полный кадр, от которого строятся следующие."],["H.264","Распространённый видеокодек."],["IP-камера","Камера, передающая видео по сети."]]},{"id":"RTMP","s":"08","name":"RTMP","full":"Real-Time Messaging Protocol","f":[["Уровень","Прикладной (7)"],["Порт","TCP 1935"],["Несёт","Видео H.264, звук AAC"],["Команды","Кодируются в AMF0"],["Защищённая версия","RTMPS (поверх TLS)"],["Описан в","Спецификация Adobe (2012)"]],"r":["RTSP","TCP","TLS"],"t":[["Ingest-сервер","Сервер платформы, принимающий трансляцию."],["Ключ трансляции (stream key)","Секрет, определяющий, чей это эфир."],["Чанк","Кусок сообщения RTMP."],["AMF0","Формат кодирования команд."],["OBS","Популярная программа для стриминга."]]},{"id":"TLS","s":"09","name":"TLS/SSL","full":"Transport Layer Security","f":[["Где","Между TCP и приложением"],["Уровень OSI","Часто относят к 6"],["Актуальная версия","TLS 1.3 (RFC 8446)"],["Устарели","SSL 2 и 3, TLS 1.0 и 1.1"],["Доказывает","Подлинность сервера (сертификат)"],["Порт","Порт приложения (443, 993 …)"]],"r":["TCP","HTTPS","QUIC_HTTP3","SMTP","IMAP","DNS_over_HTTPS","Reverse_Proxy","RADIUS_802.1X","NTP","WebSocket","POP3","FTP","SSH","WebRTC","RTMP","DNSSEC","HTTP_Proxy"],"t":[["Client Hello / Server Hello","Первые сообщения рукопожатия."],["Сертификат","Связывает открытый ключ с доменом; подписан CA."],["Цепочка доверия","Сертификат → промежуточный CA → корневой CA."],["Обмен ключами (ECDHE)","Получение общего секрета без его передачи."],["Симметричное шифрование","Шифрование данных общим ключом (AES, ChaCha20)."],["SNI","Имя сайта в Client Hello."],["Сессионный билет","Позволяет быстро возобновить соединение."]]},{"id":"DNS_over_HTTPS","s":"09","name":"DNS over HTTPS","full":"DNS-запросы внутри HTTPS","f":[["Уровень","Прикладной (7)"],["Порт","443 (HTTPS)"],["Несёт","Обычные DNS-сообщения"],["Скрывает","Какие имена вы ищете"],["Похожее","DNS over TLS (порт 853)"],["Описан в","RFC 8484"]],"r":["DNS","HTTPS","TLS","DNSSEC"],"t":[["DoH","DNS поверх HTTPS."],["DoT","DNS поверх TLS, порт 853."],["Утечка DNS","Раскрытие посещаемых сайтов через открытые DNS-запросы."],["Подмена DNS","Ложный ответ с чужим адресом."]]},{"id":"DNSSEC","s":"09","name":"DNSSEC","full":"DNS Security Extensions","f":[["Уровень","Прикладной (7)"],["Новые записи","RRSIG, DNSKEY, DS"],["Проверяет","Резолвер"],["Якорь доверия","Ключ корня (встроен)"],["Скрывает запросы","Нет (это делает DoH)"],["Описан в","RFC 4033, 4034, 4035"]],"r":["DNS","DNS_over_HTTPS","TLS"],"t":[["RRSIG","Подпись набора DNS-записей."],["DNSKEY","Открытый ключ зоны."],["DS","Отпечаток ключа дочерней зоны у родителя."],["Якорь доверия","Заранее известный ключ корневой зоны."],["Флаг AD","Отметка «ответ проверен»."],["Цепочка доверия","Последовательность подписей от корня до домена."]]},{"id":"WPA3","s":"09","name":"WPA3","full":"Wi-Fi Protected Access 3","f":[["Уровень","Канальный (2)"],["Проверка пароля","SAE (Dragonfly)"],["Затем","4-стороннее рукопожатие"],["Обязательно","Защищённые служебные кадры (PMF)"],["С","2018 года"],["Описан в","IEEE 802.11-2020, RFC 7664"]],"r":["Wi-Fi_WPA2","RADIUS_802.1X"],"t":[["SAE","Безопасный обмен на основе пароля (Dragonfly)."],["Атака перебором офлайн","Подбор пароля по записанному рукопожатию; WPA3 её исключает."],["PMF","Защищённые служебные кадры."],["Атака деаутентификации","Поддельное отключение клиента; PMF её блокирует."],["Forward secrecy","Старый трафик нельзя расшифровать, даже узнав пароль позже."]]},{"id":"RADIUS_802.1X","s":"09","name":"RADIUS / 802.1X","full":"RADIUS и 802.1X (корпоративный Wi-Fi)","f":[["Уровень","Канальный (2)"],["Стандарт","IEEE 802.1X"],["Вход","EAP (здесь EAP-TLS)"],["Проверяет","RADIUS, UDP 1812"],["Ключи","Свои для каждого входа"],["Описан в","RFC 2865, 3579, 5216"]],"r":["Wi-Fi_WPA2","WPA3","TLS","UDP"],"t":[["802.1X","Стандарт контроля доступа к сети по портам."],["EAP","Расширяемый протокол аутентификации."],["EAP-TLS","Вход по сертификатам."],["RADIUS-сервер","Сервер, проверяющий учётные данные."],["Access-Accept / Access-Reject","Решение сервера: пустить или нет."],["eduroam","Международная Wi-Fi сеть университетов."]]},{"id":"HTTP_Proxy","s":"10","name":"HTTP-прокси","full":"Прямой прокси и CONNECT для HTTPS","f":[["Уровень","Прикладной (7)"],["Типичные порты","8080, 3128"],["http:// страницы","Загружаются прокси"],["https:// страницы","Туннелируются через CONNECT"],["Применение","Фильтрация, кэш, журналы"],["Описан в","RFC 9110 (CONNECT: §9.3.6)"]],"r":["HTTP","HTTPS","SOCKS5","Reverse_Proxy","TLS"],"t":[["Прямой (forward) прокси","Посредник на стороне клиента."],["CONNECT","HTTP-метод создания туннеля."],["Туннель","Канал, через который данные идут без изменения."],["Кэширование","Хранение копий страниц."],["Фильтрация контента","Блокировка нежелательных сайтов."]]},{"id":"SOCKS5","s":"10","name":"SOCKS5","full":"Socket Secure, версия 5","f":[["Уровень","Сеансовый (5)"],["Порт","1080"],["Несёт","Любой TCP, а также UDP"],["Вход","Без него или логин и пароль"],["Предоставляют","ssh -D, Tor, прокси-серверы"],["Описан в","RFC 1928, RFC 1929"]],"r":["HTTP_Proxy","SSH","TCP","UDP"],"t":[["SOCKS-прокси","Прокси, не зависящий от протокола приложения."],["ssh -D","Запуск SOCKS-прокси через SSH."],["Tor","Анонимная сеть, предоставляющая SOCKS-интерфейс."],["Шлюз","Точка, через которую приложения выходят в сеть."]]},{"id":"Reverse_Proxy","s":"10","name":"Обратный прокси","full":"Обратный прокси и TLS (SSL) offloading","f":[["Уровень","Прикладной (7)"],["Посетители видят","Прокси, а не приложение"],["TLS заканчивается","На прокси (offloading)"],["Внутри","Обычный HTTP (или снова TLS)"],["Добавляет","X-Forwarded-For, X-Forwarded-Proto"],["Примеры","nginx, HAProxy, облачные балансировщики"]],"r":["HTTP_Proxy","HTTP","HTTPS","TLS"],"t":[["Обратный (reverse) прокси","Посредник на стороне сервера."],["TLS offloading","Расшифровка HTTPS на прокси."],["Балансировка нагрузки","Распределение запросов между серверами."],["X-Forwarded-For","Заголовок с настоящим IP посетителя."],["nginx / HAProxy","Популярные обратные прокси."]]},{"id":"WireGuard","s":"10","name":"WireGuard","full":"Современный VPN","f":[["Уровень","Сетевой (3)"],["Транспорт","UDP (по умолчанию 51820)"],["Рукопожатие","2 сообщения, 1 RTT"],["Криптография","Curve25519, ChaCha20-Poly1305"],["Идентификация","Открытые ключи, как в SSH"],["Описан в","Документ WireGuard (whitepaper)"]],"r":["IPsec","UDP","IP","SSH"],"t":[["VPN","Виртуальная частная сеть — зашифрованный туннель."],["Туннелирование","Вложение пакета внутрь другого пакета."],["Пир (peer)","Участник WireGuard-соединения."],["Curve25519","Алгоритм обмена ключами."],["ChaCha20-Poly1305","Алгоритм шифрования с проверкой целостности."]]},{"id":"IPsec","s":"10","name":"IPsec","full":"IP Security (IKEv2 и ESP)","f":[["Уровень","Сетевой (3)"],["Настройка","IKEv2, UDP 500"],["За NAT","UDP 4500"],["Данные","ESP (IP-протокол 50)"],["Идентификация","Сертификаты, EAP, ключи"],["Описан в","RFC 7296, RFC 4303"]],"r":["WireGuard","IP","UDP"],"t":[["IKEv2","Протокол установки защищённого соединения и ключей."],["ESP","Протокол шифрования пакетов IPsec."],["SA (Security Association)","Набор согласованных параметров защиты."],["NAT-T","Обход NAT через UDP 4500."],["Site-to-site VPN","Туннель между офисами."]]},{"id":"Captive_Portal","s":"10","name":"Captive Portal","full":"Страницы входа в Wi-Fi","f":[["Где","Отели, кафе, аэропорты"],["Как","Перехват обычных HTTP-запросов"],["Замечается","Тестовой страницей системы"],["Вход","Пропускает ваш MAC-адрес"],["Новый способ","DHCP option 114 (RFC 8910)"],["Описан в","RFC 8952"]],"r":["Wi-Fi_WPA2","HTTP","DHCP","DNS"],"t":[["Captive portal","Страница входа, перехватывающая доступ в сеть."],["Перенаправление (302)","HTTP-ответ, отправляющий на другой адрес."],["Проверка подключения","Запрос ОС к известной тестовой странице."],["Фильтрация по MAC","Пропуск устройств по их MAC-адресам."]]},{"id":"Modbus","s":"11","name":"Modbus","full":"Modbus/TCP для промышленного управления","f":[["Уровень","Прикладной (7)"],["Порт","TCP 502"],["С","1979 года, Modicon"],["Данные","16-битные регистры, катушки вкл/выкл"],["Безопасность","Встроенной нет"],["Описан в","Спецификации Modbus.org"]],"r":["TCP","IP"],"t":[["OT","Операционные технологии — управление физическим оборудованием."],["ПЛК (PLC)","Программируемый логический контроллер."],["Регистр","16-битная ячейка данных устройства."],["Катушка (coil)","Однобитный выход «вкл/выкл»."],["Код функции","Номер операции: 3 — чтение, 6 — запись регистра, 5 — запись катушки."],["Уставка","Заданное значение параметра (например, температуры)."]]}]};
+
+// Цвет серии
+const INK = { "01": "#a8432d", "02": "#1d5fa8", "03": "#6a3d91", "04": "#8f5f00", "05": "#b92d56", "06": "#2b7546", "07": "#47556b", "08": "#bd4a12", "09": "#851f2d", "10": "#0f6c7e", "11": "#5e4d20" };
+// Марка: [номинал, рисунок]. Рисунок — линии на поле 64×64
+const o = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}"${f ? ' class="f"' : ""}/>`;
+const p = d => `<path d="${d}"/>`;
+const ART = {
+  "Ethernet": ["L2", p("M10 20h44v16H10zM18 36v18M27 36v18M37 36v18M46 36v18M18 28h1M27 28h1M37 28h1M46 28h1")],
+  "Wi-Fi_WPA2": ["L2", p("M10 27a31 31 0 0 1 44 0M18 36a20 20 0 0 1 28 0M26 45a9 9 0 0 1 12 0") + o(32, 52, 3, 1)],
+  "PPPoE": ["L2", p("M6 32l15-14 15 14v20H6zM17 52V40h8v12M36 44h12M48 36h10v16H48z")],
+  "IP": ["L3", p("M32 57C18 41 14 34 14 25a18 18 0 0 1 36 0c0 9-4 16-18 32z") + o(32, 25, 6)],
+  "IPv6": ["L3", p("M32 10l19 11v22L32 54 13 43V21z") + [[32,10],[51,21],[51,43],[32,54],[13,43],[13,21]].map(c => o(c[0], c[1], 4.5, 1)).join("")],
+  "ICMP": ["L3", o(32, 32, 23) + o(32, 32, 13) + o(32, 32, 4, 1) + p("M32 32l16-16")],
+  "IGMP": ["L3", p("M32 14v32M32 26L12 46M32 26l20 20") + o(32, 12, 5, 1) + o(12, 49, 5) + o(32, 51, 5) + o(52, 49, 5)],
+  "BGP": ["179", p("M14 18l34-4M14 18l8 30M48 14l4 30M22 48l30-4M14 18l38 26") + [[14,18],[48,14],[22,48],[52,44]].map(c => o(c[0], c[1], 6, 1)).join("")],
+  "TCP": ["L4", p("M10 22h42M43 13l9 9-9 9M54 44H12M21 35l-9 9 9 9")],
+  "UDP": ["L4", p("M8 18h8M24 18h8M40 18h12M46 12l7 6-7 6M8 46h8M40 46h12M46 40l7 6-7 6M16 32h8M32 32h8")],
+  "QUIC_HTTP3": ["443", p("M36 6L14 36h16l-4 22 24-32H33z")],
+  "DNS": ["53", p("M32 6v6M32 28v6M32 48v10M14 12h30l8 8-8 8H14zM50 34H22l-8 7 8 7h28z")],
+  "DHCP": ["67", p("M10 32L32 10h22v22L32 54zM24 34l8 8M30 28l8 8") + o(46, 18, 3)],
+  "NTP": ["123", o(32, 32, 23) + p("M32 17v15l10 7M32 9v3M55 32h-3M32 55v-3M9 32h3")],
+  "HTTP": ["80", p("M8 12h48v40H8zM8 22h48M16 32h24M16 42h32")],
+  "HTTPS": ["443", p("M8 10h48v44H8zM8 19h48M23 34h18v13H23zM27 34v-3a5 5 0 0 1 10 0v3")],
+  "WebSocket": ["443", p("M8 10h32v20H22l-8 8v-8H8zM46 22h10v22h-6v9l-9-9H26v-8")],
+  "SMTP": ["25", p("M8 16h48v34H8zM8 16l24 20 24-20")],
+  "POP3": ["995", p("M8 36v18h48V36M32 8v32M20 28l12 12 12-12")],
+  "IMAP": ["993", p("M18 24h38v28H18zM18 24l19 15 19-15M8 42V12h40")],
+  "FTP": ["21", p("M8 14h18l5 7h25v32H8zM32 28v17M25 38l7 7 7-7")],
+  "SMB": ["445", p("M8 42V10h16l5 6h19v8M16 24h14l5 6h21v24H16z")],
+  "SSH": ["22", p("M8 12h48v40H8zM17 23l9 9-9 9M32 42h14")],
+  "WebRTC": ["L7", p("M6 18h34v28H6zM40 29l18-10v26L40 35z")],
+  "SIP": ["5060", p("M14 10h10l4 13-7 5c3 8 8 12 15 15l5-7 13 4v10c0 3-2 5-5 5C27 54 10 36 9 15c0-3 2-5 5-5z")],
+  "RTSP": ["554", p("M10 12l36 9-4 16-36-9zM46 25l11 3-2 8-11-3M24 33v14H8M8 38v18")],
+  "RTMP": ["1935", p("M32 28v28M22 56h20M21 39a15 15 0 0 1 0-22M43 39a15 15 0 0 0 0-22M13 47a27 27 0 0 1 0-38M51 47a27 27 0 0 0 0-38") + o(32, 28, 4, 1)],
+  "TLS": ["L6", p("M14 28h36v26H14zM21 28v-7a11 11 0 0 1 22 0v7M32 38v7")],
+  "DNS_over_HTTPS": ["443", p("M6 32c14-20 38-20 52 0-14 20-38 20-52 0zM12 54L52 10") + o(32, 32, 7)],
+  "DNSSEC": ["53", o(32, 25, 17) + p("M24 25l6 6 11-12M22 39l-4 18 14-8 14 8-4-18")],
+  "WPA3": ["L2", p("M32 6l22 8v16c0 14-9 22-22 28C19 52 10 44 10 30V14zM20 28a17 17 0 0 1 24 0M26 35a9 9 0 0 1 12 0") + o(32, 42, 2.5, 1)],
+  "RADIUS_802.1X": ["1812", p("M8 14h48v36H8zM38 26h10M38 36h10M14 43c1-9 16-9 17 0") + o(22.5, 27, 5)],
+  "HTTP_Proxy": ["8080", p("M23 18h18v28H23zM13 32h10M41 32h10M28 32h8") + o(8, 32, 5) + o(56, 32, 5)],
+  "SOCKS5": ["1080", p("M22 8h18v24l10 10c6 8-4 16-12 11L22 41zM22 17h18")],
+  "Reverse_Proxy": ["443", p("M8 10h12v44H8zM20 32h12M32 16v32M32 16h8M32 32h8M32 48h8M40 11h14v10H40zM40 27h14v10H40zM40 43h14v10H40z")],
+  "WireGuard": ["51820", p("M8 54V32a24 24 0 0 1 48 0v22M19 54V33a13 13 0 0 1 26 0v21M4 54h56M32 34v4M32 45v9")],
+  "IPsec": ["500", p("M8 8h48v48H8zM20 20h24v24H20zM8 8l12 12M56 8L44 20M8 56l12-12M56 56L44 44")],
+  "Captive_Portal": ["80", p("M12 24h32v16a12 12 0 0 1-12 12h-8a12 12 0 0 1-12-12zM44 28h5a7 7 0 0 1 0 14h-5M22 9v8M33 9v8")],
+  "Modbus": ["502", p("M6 54V28l14 9v-9l14 9V10h10v27h14v17zM16 46h6M30 46h6M44 46h6")]
+};
+// Сценарии на конверте
+const LETTERS = [
+  ["открыть сайт", ["Wi-Fi_WPA2", "IP", "UDP", "DNS", "TCP", "TLS", "HTTP"], "Браузер узнаёт адрес сервера через DNS, соединяется с ним по TCP, включает шифрование TLS и просит страницу по HTTP. Wi-Fi и IP всё это время переносят пакеты."],
+  ["отправить письмо", ["DNS", "TCP", "TLS", "SMTP"], "DNS подсказывает, какой сервер принимает почту получателя. Письмо уходит по SMTP внутри защищённого соединения."],
+  ["созвониться по видео", ["WebSocket", "UDP", "WebRTC"], "Сервер знакомит собеседников, например через WebSocket. Дальше звук и видео идут напрямую по UDP."],
+  ["выйти в сеть из кафе", ["Wi-Fi_WPA2", "DHCP", "HTTP", "Captive_Portal"], "Ноутбук подключается к Wi-Fi и получает адрес по DHCP. Первый HTTP-запрос роутер перехватывает и показывает страницу входа."],
+  ["работать из дома", ["IP", "UDP", "WireGuard"], "VPN прячет каждый пакет внутрь другого, зашифрованного. Снаружи видно только соединение с VPN-сервером."]
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const url = id => "#/" + encodeURIComponent(id);
+const byId = Object.fromEntries(DATA.n.map(n => [n.id, n]));
+const part = s => DATA.n.filter(n => n.s === s);
+const stamp = (n, tag = "a") => `<${tag} class="st" style="--c:${INK[n.s]}"${tag === "a" ? ` href="${url(n.id)}"` : ' aria-hidden="true"'}><span><svg viewBox="-5 0 74.9 64" aria-hidden="true"><circle class="sun" cx="52" cy="18" r="30"/>${ART[n.id][1]}</svg><b>${esc(n.name)}</b><i>${ART[n.id][0]}</i></span></${tag}>`;
+
+/* Главная */
+$("series").innerHTML = DATA.s.map(s => `<section class="ser" id="s${s.id}"><div><h2>${esc(s.title)}</h2><p>${esc(s.d)}</p></div>` +
+  (s.id === "00" ? `<ul class="topics">${part("00").map(n => `<li><a href="${url(n.id)}">${esc(n.name)}</a></li>`).join("")}</ul>`
+    : `<div class="row">${part(s.id).map(n => stamp(n)).join("")}</div>`) + "</section>").join("");
+$("picks").innerHTML = LETTERS.map((l, i) => `<button type="button" data-i="${i}">${l[0]}</button>`).join("");
+function letter(i) {
+  const [name, ids, text] = LETTERS[i];
+  [...$("picks").children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  $("env").innerHTML = `<ol>${ids.map((id, k) => `<li style="--i:${k}">${stamp(byId[id])}</li>`).join("")}</ol><p><strong>${name[0].toUpperCase() + name.slice(1)}</strong>${text}</p>`;
+}
+$("picks").addEventListener("click", e => { const b = e.target.closest("button"); if (b) letter(+b.dataset.i); });
+letter(0);
+
+/* Заметка */
+const postmark = n => `<svg class="mark" viewBox="0 0 185 110" aria-hidden="true"><defs><path id="arc" d="M16 55a39 39 0 0 1 78 0"/></defs><circle cx="55" cy="55" r="52"/><circle cx="55" cy="55" r="34"/><text text-anchor="middle"><textPath href="#arc" startOffset="50%">ИНТЕРНЕТ</textPath></text><text class="d" x="55" y="62" text-anchor="middle">${ART[n.id][0]}</text><path d="M108 34q10-8 19 0t19 0 19 0 19 0M110 48q10-8 19 0t19 0 19 0 17 0M110 62q10-8 19 0t19 0 19 0 17 0M108 76q10-8 19 0t19 0 19 0 19 0"/></svg>`;
+function route(first) {
+  let id = "";
+  try { id = decodeURIComponent(location.hash.replace(/^#\/?/, "")); } catch (e) {}
+  const n = byId[id];
+  if ($("dlg").open) $("dlg").close();
+  $("album").hidden = !!n; $("sheet").hidden = !n;
+  document.title = (n ? n.name + " · " : "") + "Интернет в марках";
+  if (!n) {
+    const s = $("s" + id);
+    if (s) s.scrollIntoView(); else if (!first) scrollTo(0, 0);
+    return;
+  }
+  const sec = DATA.s.find(s => s.id === n.s), all = part(n.s), i = all.indexOf(n), a = all[i - 1], b = all[i + 1];
+  const body = $("t-" + id).innerHTML;
+  $("sheet").innerHTML = `<p class="back"><a href="${url(sec.id)}">Альбом: ${esc(sec.title)}</a></p>` +
+    (ART[id] ? `<div class="cols"><div class="txt">${body}</div><aside><div class="seal">${stamp(n, "div")}${postmark(n)}</div><section class="facts"><h2>Коротко</h2><dl>${n.f.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join("")}</dl></section></aside></div>` +
+      `<section class="rel"><h2>Связанные протоколы</h2><div class="row">${n.r.map(r => stamp(byId[r])).join("")}</div></section>`
+      : `<div class="txt wide">${body}</div>`) +
+    (a || b ? `<nav class="turn" aria-label="Соседние заметки">${a ? `<a href="${url(a.id)}">← ${esc(a.name)}</a>` : ""}${b ? `<a href="${url(b.id)}">${esc(b.name)} →</a>` : ""}</nav>` : "");
+  if (!first) scrollTo(0, 0);
+}
+addEventListener("hashchange", () => { route(); $("main").focus({ preventScroll: true }); });
+
+/* Поиск */
+const low = s => s.toLowerCase().replace(/ё/g, "е");
+const base = DATA.n.flatMap(n => [[n.name, n.full, n.id, 0], ...n.t.map(t => [t[0], t[1] + " Заметка: " + n.name, n.id, 1])]);
+$("find").addEventListener("click", () => { $("q").value = ""; $("hits").innerHTML = ""; $("dlg").showModal(); $("q").focus(); });
+$("close").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg") || e.target.closest("#hits a")) $("dlg").close(); });
+$("form").addEventListener("submit", e => { e.preventDefault(); $("hits").querySelector("a")?.click(); });
+$("q").addEventListener("input", () => {
+  const q = low($("q").value.trim());
+  const found = !q ? [] : base.map(x => {
+    const k = low(x[0]), at = k.indexOf(q);
+    return [k === q ? 0 : at === 0 ? 1 : at > 0 ? 2 : !x[3] && low(x[1]).includes(q) ? 3 : 9, x];
+  }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1][3] - b[1][3]).slice(0, 15);
+  $("hits").innerHTML = !q ? "" : found.map(([, x]) => `<a href="${url(x[2])}"><strong>${esc(x[0])}</strong><span>${esc(x[1])}</span></a>`).join("") || "<p>Ничего не нашлось. Попробуйте другое слово.</p>";
+});
+
+route(true);
+</script>
+</body>
+</html>
